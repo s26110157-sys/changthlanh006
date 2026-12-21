@@ -1,20 +1,18 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>溫馨家人留言板 - Family Memo Board</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>溫馨家人留言板</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts 繁體中文字體: Noto Sans TC & LXGW WenKai TC (霞鶩文楷繁體手寫感) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- Canvas Confetti 愛心與完成慶祝特效 -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
+  <!-- Google Fonts: LXGW WenKai TC & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+    rel="stylesheet"
+  />
   <script>
     tailwind.config = {
       theme: {
@@ -22,1376 +20,2791 @@
           fontFamily: {
             sans: ['"Noto Sans TC"', 'sans-serif'],
             hand: ['"LXGW WenKai TC"', '"Noto Sans TC"', 'cursive'],
-          }
-        }
-      }
-    }
+          },
+          colors: {
+            cream: '#F6F1E7',
+            terracotta: '#C86442',
+            sage: '#5E8C6A',
+            cocoa: '#5C4033',
+          },
+        },
+      },
+    };
   </script>
-
   <style>
-    /* 溫馨米白軟木塞／冰箱門質感背景 (#F6F1E7) */
+    /* 溫馨奶油色軟木板／冰箱門質感背景 */
     body {
-      background-color: #F6F1E7;
-      background-image: 
-        radial-gradient(#dfd3be 1.25px, transparent 1.25px),
-        radial-gradient(#e7dcc8 1.25px, #F6F1E7 1.25px);
-      background-size: 32px 32px;
-      background-position: 0 0, 16px 16px;
+      background-color: #f6f1e7;
+      background-image:
+        radial-gradient(rgba(168, 148, 122, 0.24) 1.2px, transparent 1.2px),
+        radial-gradient(rgba(196, 178, 152, 0.16) 1.2px, transparent 1.2px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
       min-height: 100vh;
     }
 
-    /* 便利貼擬真紙張陰影與平滑懸浮動畫 */
-    .sticky-note {
+    /* 便利貼紙張陰影與懸停微浮回正 */
+    .memo-card {
       position: relative;
-      transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.28s ease;
-      box-shadow: 
-        0 10px 18px -4px rgba(70, 50, 30, 0.14),
-        0 4px 6px -2px rgba(70, 50, 30, 0.08);
+      transition: transform 0.24s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.24s ease, opacity 0.2s ease;
+      box-shadow:
+        0 10px 20px -6px rgba(68, 52, 34, 0.14),
+        0 4px 8px -2px rgba(68, 52, 34, 0.08);
     }
-
-    .sticky-note:hover {
-      transform: translateY(-6px) rotate(0deg) scale(1.02) !important;
-      box-shadow: 
-        0 20px 28px -6px rgba(70, 50, 30, 0.2),
-        0 8px 12px -4px rgba(70, 50, 30, 0.1);
+    .memo-card:hover {
+      transform: translateY(-6px) rotate(0deg) scale(1.015) !important;
+      box-shadow:
+        0 20px 30px -8px rgba(68, 52, 34, 0.2),
+        0 8px 14px -4px rgba(68, 52, 34, 0.1);
       z-index: 20;
     }
-
-    /* 右下角微捲紙張效果 */
-    .sticky-note::after {
+    .memo-card::after {
       content: "";
       position: absolute;
       bottom: 0;
       right: 0;
-      width: 24px;
-      height: 24px;
-      background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.06) 50%);
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.065) 50%);
       border-bottom-right-radius: 1rem;
       pointer-events: none;
     }
 
-    /* 便利貼頂部 3D 彩色磁鐵／圖釘 */
-    .pushpin-3d {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      box-shadow: 
-        0 4px 6px rgba(0, 0, 0, 0.28),
-        inset 0 2px 4px rgba(255, 255, 255, 0.75),
-        inset 0 -2px 3px rgba(0, 0, 0, 0.2);
+    /* 立體圖釘裝飾 */
+    .decor-pin {
       position: absolute;
       top: -10px;
       left: 50%;
       transform: translateX(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      box-shadow:
+        0 4px 7px rgba(0, 0, 0, 0.28),
+        inset 0 2px 4px rgba(255, 255, 255, 0.72),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.24);
       z-index: 10;
-    }
-
-    /* 半透明和紙膠帶裝飾條 */
-    .washi-tape {
-      position: absolute;
-      top: -9px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-1.5deg);
-      width: 72px;
-      height: 18px;
-      background-color: rgba(255, 255, 255, 0.55);
-      border-left: 1px dashed rgba(0, 0, 0, 0.08);
-      border-right: 1px dashed rgba(0, 0, 0, 0.08);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
       pointer-events: none;
-      z-index: 9;
+    }
+    .decor-pin::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.65);
     }
 
-    /* 隱藏水平捲軸但保持滑動流暢 */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    /* 和紙膠帶裝飾 */
+    .decor-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.6deg);
+      width: 78px;
+      height: 20px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.56), rgba(255, 252, 244, 0.78), rgba(255, 255, 255, 0.56));
+      border-left: 1px dashed rgba(120, 100, 75, 0.22);
+      border-right: 1px dashed rgba(120, 100, 75, 0.22);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(1px);
+      z-index: 10;
+      pointer-events: none;
     }
 
-    /* 新便條貼上動畫 */
-    @keyframes noteDrop {
-      0% { opacity: 0; transform: scale(0.86) translateY(-18px); }
+    /* 拍立得照片外框 */
+    .polaroid-frame {
+      background: #fffdfb;
+      padding: 6px 6px 10px 6px;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 10px rgba(68, 52, 34, 0.14);
+      border: 1px solid rgba(168, 148, 122, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .polaroid-frame:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 16px rgba(68, 52, 34, 0.2);
+    }
+
+    .drop-active {
+      outline: 3px dashed #c86442;
+      outline-offset: -4px;
+      background-color: #fff6ed !important;
+    }
+
+    @keyframes dropIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(-10px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .note-enter {
-      animation: noteDrop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
+    .memo-enter { animation: dropIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-    /* 已完成印章質感 */
-    .completed-stamp {
-      border: 2px solid #059669;
-      color: #059669;
-      background-color: rgba(255, 255, 255, 0.85);
-      transform: rotate(-8deg);
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.32); }
+      100% { transform: scale(1); }
     }
+    .heart-pop { animation: heartPop 0.32s ease; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake { animation: shake 0.36s ease-in-out; }
+
+    @keyframes modalFade {
+      0% { opacity: 0; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .modal-pop { animation: modalFade 0.2s ease-out; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-stone-800 antialiased selection:bg-amber-200 selection:text-stone-900 pb-24">
+<body class="font-sans text-stone-800 antialiased selection:bg-amber-200 selection:text-stone-900">
 
-  <!-- 提示訊息容器 (Toast) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Toast 通知容器 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2.5 max-w-[92vw]"></div>
 
-  <!-- 頂部導覽列 -->
-  <header class="sticky top-0 z-30 bg-[#FAF6EE]/95 backdrop-blur-md border-b-2 border-amber-200/80 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <!-- Logo 與標題 -->
-      <div class="flex items-center justify-between">
+  <!-- =========================================================
+       登入畫面（不含任何私密訊息數量或徽章）
+       ========================================================= -->
+  <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center px-4 py-10">
+    <div class="w-full max-w-4xl">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-[#FFF3B0] border-2 border-[#D9A700]/45 shadow-md mb-4 rotate-[-3deg]">
+          <span class="text-3xl">🏡</span>
+        </div>
+        <h1 class="font-hand text-3xl sm:text-4xl font-bold text-stone-800 tracking-wide">
+          溫馨家人留言板
+        </h1>
+        <p class="text-sm sm:text-base text-stone-600 mt-2">
+          寫下溫暖的提醒、照片與日常留言
+        </p>
+      </div>
+
+      <div
+        id="login-members-grid"
+        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 sm:gap-4"
+      ></div>
+
+      <p class="text-center text-xs text-stone-500 mt-8">
+        所有資料、密碼雜湊與照片皆儲存在此裝置瀏覽器中，不會上傳至雲端。
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       主應用程式畫面
+       ========================================================= -->
+  <div id="app-screen" class="hidden min-h-screen pb-20">
+    <header class="bg-[#FAF6EE]/95 backdrop-blur-md border-b border-amber-200/80 sticky top-0 z-30 shadow-2xs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md transform -rotate-3 shrink-0">
-            <i class="fa-solid fa-house-chimney-heart text-2xl"></i>
+          <div class="w-10 h-10 rounded-2xl bg-[#FFF3B0] border border-[#D9A700]/45 flex items-center justify-center shadow-2xs text-xl shrink-0">
+            🏡
           </div>
           <div>
-            <h1 class="text-xl sm:text-2xl font-black text-stone-800 tracking-tight flex items-center gap-2">
+            <h1 class="font-hand text-xl sm:text-2xl font-bold text-stone-800 leading-tight">
               溫馨家人留言板
-              <span class="hidden sm:inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                Family Memo Board
-              </span>
             </h1>
-            <p id="live-date-greeting" class="text-xs sm:text-sm text-stone-600 font-medium mt-0.5">
-              傳遞日常關懷，把愛貼在家裡最溫暖的角落 💛
+            <p class="text-[11px] sm:text-xs text-stone-500 hidden sm:block">
+              寫下溫暖的提醒、照片與日常留言
             </p>
           </div>
         </div>
 
-        <!-- 手機版快速新增按鈕 -->
-        <button onclick="openNoteModal()" class="md:hidden bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold px-4 py-2.5 rounded-2xl shadow-md active:scale-95 transition flex items-center gap-1.5 text-sm shrink-0">
-          <i class="fa-solid fa-plus"></i>
-          <span>寫留言</span>
-        </button>
-      </div>
-
-      <!-- 搜尋框與桌面版操作按鈕 -->
-      <div class="flex items-center gap-3">
-        <div class="relative flex-1 md:w-72">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
-          <input 
-            type="text" 
-            id="search-input" 
-            placeholder="搜尋留言內容、媽媽、爸爸..." 
-            class="w-full pl-9 pr-8 py-2.5 bg-white border border-amber-200 rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400 transition placeholder:text-stone-400"
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center gap-2 bg-white border border-amber-200 px-3 py-1.5 rounded-2xl shadow-2xs text-sm font-bold text-stone-800">
+            <span id="header-user-avatar" class="text-lg">👤</span>
+            <span id="header-user-name">成員</span>
+          </div>
+          <button
+            type="button"
+            onclick="openManageModal('account')"
+            class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white hover:bg-amber-50 text-stone-700 border border-stone-200 shadow-2xs transition cursor-pointer"
           >
-          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1">
-            <i class="fa-solid fa-circle-xmark text-sm"></i>
+            帳號與家人管理
+          </button>
+          <button
+            type="button"
+            onclick="logoutAndLock()"
+            class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-stone-800 hover:bg-stone-900 text-white shadow-2xs transition cursor-pointer"
+          >
+            切換帳號／鎖定
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-5 space-y-5">
+      <!-- 撰寫便利貼卡片 -->
+      <section
+        id="composer-card"
+        class="bg-[#FFFDF9] rounded-3xl border-2 border-[#D9A700]/45 shadow-sm overflow-hidden transition-all duration-200"
+      >
+        <div class="px-5 py-3.5 bg-[#FAF6EE]/80 border-b border-stone-200/70 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-sm font-bold text-stone-700">來自：</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-amber-200 text-xs sm:text-sm font-bold text-stone-800 shadow-2xs truncate">
+              <span id="composer-sender-avatar">👤</span>
+              <span id="composer-sender-name">成員</span>
+            </span>
+          </div>
+          <button
+            type="button"
+            id="composer-toggle-btn"
+            onclick="toggleComposerCollapse()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-200/60 transition cursor-pointer"
+          >
+            收合撰寫區 ▲
           </button>
         </div>
 
-        <button onclick="toggleComposerCard()" class="hidden md:flex bg-white hover:bg-amber-50 text-amber-800 border-2 border-amber-300 font-bold px-4 py-2 rounded-2xl shadow-xs active:scale-95 transition items-center gap-2 cursor-pointer text-sm">
-          <i class="fa-solid fa-pen-nib text-amber-500"></i>
-          <span id="composer-toggle-label">收合留言框</span>
-        </button>
+        <form id="memo-form" class="p-5 sm:p-6 space-y-4" novalidate>
+          <!-- 類型與固定樣式 -->
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div
+              class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0"
+              id="composer-type-buttons"
+              role="radiogroup"
+              aria-label="選擇留言類型"
+            ></div>
 
-        <button onclick="openNoteModal()" class="hidden md:flex bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold px-5 py-2.5 rounded-2xl shadow-md hover:shadow-lg active:scale-95 transition items-center gap-2 cursor-pointer text-sm">
-          <i class="fa-solid fa-note-sticky text-base"></i>
-          <span>貼新便條</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- 分類篩選列 -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 pt-1">
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="category-filters">
-        <!-- 由 JS 動態渲染 -->
-      </div>
-    </div>
-  </header>
-
-  <!-- 頂部快速留言與一鍵範本區 (專為長輩與忙碌家人設計) -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 mt-5 space-y-4">
-    <!-- 1. 一鍵快速留言範本列 -->
-    <div class="bg-white/90 backdrop-blur-xs border-2 border-amber-200/80 rounded-3xl p-4 shadow-xs">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-        <div class="flex items-center gap-2 text-amber-900 font-bold text-sm sm:text-base">
-          <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-            <i class="fa-solid fa-bolt"></i>
-          </span>
-          <span>快速範本一鍵填入 / 發布：</span>
-        </div>
-        <span class="text-xs text-stone-500 font-medium">點選下方句子立即帶入留言框，或按「直接貼上」一秒發布！</span>
-      </div>
-      
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="quick-templates-grid">
-        <!-- 由 JS 動態渲染 6 個常用家人範本 -->
-      </div>
-    </div>
-
-    <!-- 2. 可展開/收合的直接留言卡片 (Inline Composer) -->
-    <div id="inline-composer-card" class="bg-[#FFFDF8] border-2 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm transition-all">
-      <form id="inline-note-form" class="space-y-3.5">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <!-- 5 種分類膠囊選擇 -->
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0" id="inline-category-pills">
-            <!-- 由 JS 動態渲染 -->
-          </div>
-
-          <!-- 置頂開關 -->
-          <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-rose-50 px-3.5 py-1.5 rounded-2xl border border-rose-200 self-start lg:self-auto">
-            <input type="checkbox" id="inline-pinned" class="w-4 h-4 rounded text-rose-500 focus:ring-rose-400 cursor-pointer">
-            <span class="text-xs sm:text-sm font-bold text-rose-800">
-              <i class="fa-solid fa-thumbtack mr-1 text-rose-500"></i>置頂重要提醒
-            </span>
-          </label>
-        </div>
-
-        <!-- 留言人、給誰看、留言內容輸入列 -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
-          <!-- 留言人 -->
-          <div class="md:col-span-3 bg-white p-2.5 rounded-2xl border border-stone-200 flex flex-col justify-between">
-            <label class="text-xs font-bold text-stone-500 mb-1 block">留言人 (誰寫的)：</label>
-            <input type="text" id="inline-sender" value="媽媽" required placeholder="輸入名字..." class="w-full text-sm sm:text-base font-bold text-stone-800 focus:outline-none border-b border-dashed border-stone-300 pb-1 mb-1.5">
-            <div class="flex flex-wrap gap-1" id="inline-sender-chips"></div>
-          </div>
-
-          <!-- 給誰看 -->
-          <div class="md:col-span-3 bg-white p-2.5 rounded-2xl border border-stone-200 flex flex-col justify-between">
-            <label class="text-xs font-bold text-stone-500 mb-1 block">給誰看 (收件人)：</label>
-            <input type="text" id="inline-recipient" value="全家人" required placeholder="輸入對象..." class="w-full text-sm sm:text-base font-bold text-amber-800 focus:outline-none border-b border-dashed border-stone-300 pb-1 mb-1.5">
-            <div class="flex flex-wrap gap-1" id="inline-recipient-chips"></div>
-          </div>
-
-          <!-- 留言內容 + 送出按鈕 -->
-          <div class="md:col-span-6 flex flex-col sm:flex-row gap-2.5">
-            <textarea 
-              id="inline-content" 
-              rows="2" 
-              maxlength="220" 
-              required 
-              placeholder="在這裡寫下給家人的叮嚀、吃飯提醒或暖心話語..." 
-              class="flex-1 p-3.5 rounded-2xl border-2 border-amber-200 bg-[#FFF3B0] font-hand text-xl sm:text-2xl text-stone-800 placeholder:text-stone-500/70 focus:outline-none focus:ring-2 focus:ring-amber-400 transition resize-none"
-            ></textarea>
-            <button type="submit" class="sm:w-32 bg-gradient-to-br from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-3 px-4 rounded-2xl shadow-md hover:shadow-lg active:scale-95 transition flex sm:flex-col items-center justify-center gap-1.5 cursor-pointer shrink-0">
-              <i class="fa-solid fa-paper-plane text-lg"></i>
-              <span class="text-sm sm:text-base">貼上留言</span>
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </section>
-
-  <!-- 留言板主區域 -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-6">
-    <!-- 狀態列與篩選開關 -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5 px-1">
-      <div class="flex flex-wrap items-center gap-3 text-sm font-bold text-stone-700">
-        <span id="notes-count-badge" class="bg-white/95 px-3.5 py-1.5 rounded-full border border-amber-200/80 shadow-2xs">
-          目前共有 0 張便條紙
-        </span>
-        
-        <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-white/80 px-3.5 py-1.5 rounded-full border border-stone-200 hover:bg-white transition">
-          <input type="checkbox" id="hide-completed-toggle" class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
-          <span class="text-stone-700">隱藏已完成項目</span>
-        </label>
-      </div>
-
-      <button onclick="resetDemoNotes()" class="text-xs sm:text-sm font-bold text-stone-500 hover:text-amber-800 bg-white/70 hover:bg-white px-3 py-1.5 rounded-full border border-stone-200 transition cursor-pointer">
-        <i class="fa-solid fa-rotate-right mr-1"></i>恢復預設範例留言
-      </button>
-    </div>
-
-    <!-- 便利貼網格展示區 -->
-    <div id="notes-board" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7 pt-2">
-      <!-- 便利貼卡片動態生成 -->
-    </div>
-
-    <!-- 空狀態提示 -->
-    <div id="empty-state" class="hidden text-center py-16 px-4 bg-white/70 rounded-3xl border-2 border-dashed border-amber-300 my-6">
-      <div class="text-5xl mb-3">🗒️</div>
-      <h3 class="text-xl font-bold text-stone-800 mb-1">這個分類目前沒有留言喔！</h3>
-      <p class="text-stone-500 text-sm mb-5 max-w-md mx-auto">
-        試著切換其他分類，或是點選上方的「快速範本」為家人貼一張溫暖的小叮嚀吧！
-      </p>
-      <button onclick="openNoteModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md transition inline-flex items-center gap-2 cursor-pointer">
-        <i class="fa-solid fa-plus"></i>
-        <span>立即寫一張便條</span>
-      </button>
-    </div>
-  </main>
-
-  <!-- 彈出式新增／編輯視窗 (Modal) -->
-  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-900/50 backdrop-blur-xs transition-opacity">
-    <div class="bg-[#FFFDF9] w-full max-w-lg rounded-3xl shadow-2xl border-2 border-amber-200 overflow-hidden max-h-[92vh] flex flex-col">
-      <!-- Modal 標題 -->
-      <div class="px-6 py-4 bg-amber-50 border-b border-amber-200/80 flex items-center justify-between shrink-0">
-        <h2 id="modal-title" class="text-lg sm:text-xl font-black text-stone-800 flex items-center gap-2">
-          <i class="fa-solid fa-note-sticky text-amber-500"></i>
-          <span>撰寫家人便條紙</span>
-        </h2>
-        <button onclick="closeNoteModal()" class="w-9 h-9 rounded-full bg-white hover:bg-stone-100 text-stone-500 flex items-center justify-center transition cursor-pointer">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <!-- Modal 表單 -->
-      <form id="note-form" class="p-5 sm:p-6 overflow-y-auto space-y-4">
-        <input type="hidden" id="note-id">
-
-        <!-- 1. 選擇便條分類 -->
-        <div>
-          <label class="block text-sm font-bold text-stone-700 mb-2">1. 選擇便條紙顏色與分類：</label>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="modal-category-selector"></div>
-        </div>
-
-        <!-- 2. 留言人與收件人 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-sm font-bold text-stone-700 mb-1">留言人 (誰寫的)：</label>
-            <input type="text" id="note-sender" required placeholder="例如：媽媽、爸爸..." class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-            <div class="flex flex-wrap gap-1 mt-1.5" id="modal-sender-chips"></div>
-          </div>
-
-          <div>
-            <label class="block text-sm font-bold text-stone-700 mb-1">給誰看 (收件對象)：</label>
-            <input type="text" id="note-recipient" required placeholder="例如：全家人、爺爺奶奶..." class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-            <div class="flex flex-wrap gap-1 mt-1.5" id="modal-recipient-chips"></div>
-          </div>
-        </div>
-
-        <!-- 3. 留言內容 -->
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="note-content" class="block text-sm font-bold text-stone-700">留言內容：</label>
-            <span id="char-counter" class="text-xs font-semibold text-stone-400">0/220</span>
-          </div>
-          <textarea 
-            id="note-content" 
-            rows="3" 
-            maxlength="220" 
-            required 
-            placeholder="寫下想對家人說的話..."
-            class="w-full p-4 rounded-2xl border-2 border-amber-200 font-hand text-2xl leading-relaxed text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400 transition"
-          ></textarea>
-        </div>
-
-        <!-- 4. 置頂重要提醒開關 -->
-        <div class="flex items-center justify-between bg-rose-50 border border-rose-200 p-3.5 rounded-2xl">
-          <div class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shadow-xs shrink-0">
-              <i class="fa-solid fa-thumbtack"></i>
-            </span>
-            <div>
-              <p class="text-sm font-bold text-stone-800">置頂重要提醒</p>
-              <p class="text-xs text-stone-500">優先固定在留言板最上方，讓家人一眼看到</p>
+            <div class="inline-flex items-center bg-stone-100 p-1 rounded-2xl border border-stone-200 self-start lg:self-auto shrink-0">
+              <button
+                type="button"
+                data-decor="pin"
+                onclick="selectComposerDecor('pin')"
+                class="composer-decor-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer bg-white text-stone-800 shadow-2xs"
+              >
+                立體圖釘
+              </button>
+              <button
+                type="button"
+                data-decor="tape"
+                onclick="selectComposerDecor('tape')"
+                class="composer-decor-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer text-stone-600 hover:text-stone-900"
+              >
+                和紙膠帶
+              </button>
             </div>
           </div>
-          <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="note-pinned" class="sr-only peer">
-            <div class="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-500"></div>
-          </label>
+
+          <!-- 可見範圍與對象 -->
+          <div class="bg-[#FAF6EE] border border-amber-200/80 rounded-2xl p-3.5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <span class="text-xs sm:text-sm font-bold text-stone-700">誰可以看這張便利貼？</span>
+              <div class="inline-flex bg-white p-1 rounded-2xl border border-stone-200 self-start">
+                <button
+                  type="button"
+                  id="vis-public-btn"
+                  onclick="setComposerVisibility('public')"
+                  class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-2xs"
+                >
+                  公開給全家人
+                </button>
+                <button
+                  type="button"
+                  id="vis-secret-btn"
+                  onclick="setComposerVisibility('secret')"
+                  class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-stone-600 hover:text-stone-900"
+                >
+                  私密紙條（僅雙方可見）
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p id="recipient-label" class="text-xs font-bold text-stone-600 mb-2">
+                給誰（選填，預設全家人）：
+              </p>
+              <div id="composer-recipient-chips" class="flex flex-wrap gap-1.5"></div>
+              <p id="secret-recipient-error" class="hidden text-xs font-bold text-rose-600 mt-2">
+                私密紙條請選擇一位收件人（僅您與對方可見）！
+              </p>
+            </div>
+          </div>
+
+          <!-- 內容輸入 -->
+          <div>
+            <label for="input-content" class="sr-only">留言內容</label>
+            <textarea
+              id="input-content"
+              rows="3"
+              placeholder="寫下留言內容...（也可直接 Ctrl+V 貼上照片或拖放圖片進來）"
+              class="w-full p-4 rounded-2xl border-2 border-[#D9A700]/45 bg-[#FFF3B0] font-hand text-xl sm:text-2xl leading-relaxed text-stone-800 placeholder:text-stone-500/75 focus:outline-none focus:ring-2 focus:ring-stone-700/25 transition resize-y"
+            ></textarea>
+            <p id="composer-error" class="hidden text-xs font-bold text-rose-600 mt-1.5 pl-1">
+              請輸入留言內容，或至少附加一張照片喔！
+            </p>
+          </div>
+
+          <!-- 照片上傳 -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center gap-3">
+              <label
+                for="composer-photo-input"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white hover:bg-amber-50 text-stone-700 border border-stone-300 shadow-2xs transition cursor-pointer"
+              >
+                <span>📷 上傳照片</span>
+                <span id="composer-photo-count" class="text-xs text-stone-500">(0/4)</span>
+              </label>
+              <input type="file" id="composer-photo-input" accept="image/*" multiple class="hidden" />
+              <span class="text-xs text-stone-500">支援多選、拖放或 Ctrl+V 貼上（自動壓縮）</span>
+            </div>
+            <div id="composer-photo-previews" class="flex flex-wrap gap-3 empty:hidden pt-1"></div>
+          </div>
+
+          <!-- 提醒時間、置頂、送出 -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-stone-200/70">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2">
+                <label for="input-reminder" class="text-xs font-bold text-stone-600 whitespace-nowrap">提醒時間（選填）</label>
+                <input
+                  type="datetime-local"
+                  id="input-reminder"
+                  class="px-3 py-2 bg-white border border-stone-300 rounded-xl text-xs sm:text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400/70 transition"
+                />
+              </div>
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="input-pinned" class="w-4 h-4 rounded border-stone-300 accent-rose-600 cursor-pointer" />
+                <span class="text-xs sm:text-sm font-bold text-stone-700">張貼並置頂</span>
+              </label>
+            </div>
+
+            <div class="flex items-center gap-3 justify-end">
+              <span class="hidden lg:inline text-xs text-stone-400">Ctrl + Enter 快速張貼</span>
+              <button
+                type="submit"
+                class="w-full sm:w-auto px-6 py-2.5 rounded-2xl font-bold text-sm text-white bg-terracotta hover:bg-[#b55535] active:scale-[0.98] shadow-sm transition cursor-pointer"
+              >
+                貼上便利貼
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- 篩選、搜尋與提醒橫幅（嚴格經過 canViewNote 過濾） -->
+      <section class="bg-[#FAF6EE]/95 border border-amber-200/80 rounded-2xl p-4 space-y-3 shadow-2xs">
+        <!-- 未讀提示橫幅 -->
+        <div id="unread-banner" class="hidden bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs sm:text-sm text-rose-800 font-bold">
+          <span id="unread-banner-text"></span>
+          <button
+            type="button"
+            onclick="setActiveTab('unread')"
+            class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer transition"
+          >查看未讀</button>
         </div>
 
-        <!-- 底部按鈕 -->
-        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-stone-200">
-          <button type="button" onclick="closeNoteModal()" class="px-5 py-2.5 rounded-2xl font-bold text-stone-600 hover:bg-stone-100 transition cursor-pointer">
-            取消
+        <!-- 即將到期／已到期提醒橫幅 -->
+        <div id="reminder-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs sm:text-sm text-amber-900 font-bold">
+          <span id="reminder-banner-text"></span>
+          <button
+            type="button"
+            onclick="setSortMode('reminder')"
+            class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer transition"
+          >依提醒排序</button>
+        </div>
+
+        <!-- 分頁列 -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="filter-tab-bar"></div>
+
+        <!-- 分類篩選 + 排序 + 搜尋 -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-stone-200/80">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="filter-category-bar"></div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0">
+            <select
+              id="sort-select"
+              aria-label="排序方式"
+              class="px-3 py-2 bg-white border border-stone-300 rounded-xl text-xs sm:text-sm font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-400/70 transition cursor-pointer"
+            >
+              <option value="newest">最新優先</option>
+              <option value="oldest">最舊優先</option>
+              <option value="reminder">提醒時間</option>
+            </select>
+
+            <div class="relative sm:w-56">
+              <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+              </svg>
+              <input
+                type="text"
+                id="search-input"
+                placeholder="搜尋可閱讀的留言..."
+                class="w-full pl-9 pr-8 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70 transition"
+              />
+              <button
+                type="button"
+                id="clear-search-btn"
+                onclick="clearSearch()"
+                aria-label="清除搜尋"
+                class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1 cursor-pointer"
+              >✕</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 便利貼展示區 -->
+      <section aria-live="polite" class="space-y-6">
+        <div id="pinned-section" class="hidden space-y-3">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-rose-700 px-1">
+            <span>📌 已置頂</span>
+            <span id="pinned-count-badge" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px]">0</span>
+          </div>
+          <div id="pinned-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pt-2"></div>
+        </div>
+
+        <div id="notes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pt-2"></div>
+
+        <!-- 空狀態：0 則可見留言 -->
+        <div
+          id="empty-state-no-notes"
+          class="hidden bg-[#FFFDF9]/85 border-2 border-dashed border-stone-300 rounded-3xl py-16 px-6 text-center"
+        >
+          <div class="text-5xl mb-4">📝</div>
+          <h2 class="font-hand text-2xl sm:text-3xl font-bold text-stone-700 mb-2">
+            目前還沒有留言，寫下第一張便利貼吧！
+          </h2>
+          <p class="text-sm text-stone-500">
+            可以張貼給全家人的日常提醒、附上照片，或寫一則僅雙方可見的私密紙條。
+          </p>
+        </div>
+
+        <!-- 空狀態：無符合條件 -->
+        <div
+          id="empty-state-no-match"
+          class="hidden bg-[#FFFDF9]/85 border-2 border-dashed border-stone-300 rounded-3xl py-14 px-6 text-center"
+        >
+          <h2 class="font-hand text-2xl font-bold text-stone-700 mb-2">找不到符合條件的留言</h2>
+          <p class="text-sm text-stone-500 mb-5">試著切換分頁、類型或清除搜尋關鍵字。</p>
+          <button
+            type="button"
+            onclick="resetFilters()"
+            class="px-5 py-2.5 rounded-2xl text-sm font-bold bg-stone-800 hover:bg-stone-900 text-white shadow-xs transition cursor-pointer"
+          >
+            清除篩選
           </button>
-          <button type="submit" class="px-6 py-2.5 rounded-2xl font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-md hover:shadow-lg active:scale-95 transition flex items-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-thumbtack"></i>
-            <span id="submit-btn-text">貼上留言板</span>
-          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       彈窗 1：首次設定密碼 / 密碼登入 / 忘記密碼重設
+       ========================================================= -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-900/55 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div id="auth-modal-card" class="modal-pop bg-[#FFFDF9] w-full max-w-md rounded-3xl shadow-2xl border border-amber-200 overflow-hidden">
+      <div class="px-6 py-4 bg-[#FAF6EE] border-b border-amber-200/70 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span id="auth-modal-avatar" class="text-2xl">👤</span>
+          <div>
+            <h2 id="auth-modal-title" class="text-lg font-bold text-stone-800">登入</h2>
+            <p id="auth-modal-subtitle" class="text-xs text-stone-500"></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAuthModal()" aria-label="關閉視窗" class="w-9 h-9 rounded-full hover:bg-stone-200/70 text-stone-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <!-- 首次設定密碼 -->
+      <form id="setup-password-form" class="hidden p-6 space-y-4" novalidate>
+        <p class="text-sm text-stone-600 bg-amber-50 border border-amber-200 rounded-2xl p-3">
+          這是首次登入，請設定至少 4 碼的密碼或數字 PIN 碼以保護您的帳號。
+        </p>
+        <div>
+          <label for="setup-pw" class="block text-xs font-bold text-stone-600 mb-1">設定密碼（至少 4 碼）</label>
+          <div class="relative">
+            <input type="password" id="setup-pw" placeholder="輸入密碼" class="w-full pr-11 pl-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+            <button type="button" onclick="togglePasswordVisibility('setup-pw', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 p-1 cursor-pointer" aria-label="顯示或隱藏密碼">👁</button>
+          </div>
+        </div>
+        <div>
+          <label for="setup-pw-confirm" class="block text-xs font-bold text-stone-600 mb-1">確認密碼</label>
+          <div class="relative">
+            <input type="password" id="setup-pw-confirm" placeholder="再次輸入密碼" class="w-full pr-11 pl-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+            <button type="button" onclick="togglePasswordVisibility('setup-pw-confirm', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 p-1 cursor-pointer" aria-label="顯示或隱藏密碼">👁</button>
+          </div>
+        </div>
+        <div>
+          <label for="setup-hint" class="block text-xs font-bold text-stone-600 mb-1">密碼提示（選填）</label>
+          <input type="text" id="setup-hint" placeholder="例如：生日後四碼..." class="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs font-bold text-stone-600 cursor-pointer select-none">
+          <input type="checkbox" id="setup-remember" class="w-4 h-4 rounded accent-terracotta cursor-pointer" />
+          <span>記住這台裝置</span>
+        </label>
+        <p id="setup-error" class="hidden text-xs font-bold text-rose-600"></p>
+        <button type="submit" class="w-full py-2.5 rounded-2xl text-sm font-bold text-white bg-terracotta hover:bg-[#b55535] shadow-sm transition cursor-pointer">設定密碼並登入</button>
+      </form>
+
+      <!-- 輸入密碼登入 -->
+      <form id="login-password-form" class="hidden p-6 space-y-4" novalidate>
+        <div>
+          <label for="login-pw" class="block text-xs font-bold text-stone-600 mb-1">請輸入密碼</label>
+          <div class="relative">
+            <input type="password" id="login-pw" placeholder="輸入密碼" class="w-full pr-11 pl-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+            <button type="button" onclick="togglePasswordVisibility('login-pw', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 p-1 cursor-pointer" aria-label="顯示或隱藏密碼">👁</button>
+          </div>
+          <p id="login-error" class="hidden text-xs font-bold text-rose-600 mt-1.5"></p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-stone-600 cursor-pointer select-none">
+            <input type="checkbox" id="login-remember" class="w-4 h-4 rounded accent-terracotta cursor-pointer" />
+            <span>記住這台裝置</span>
+          </label>
+          <button type="button" id="show-hint-btn" onclick="toggleHintDisplay()" class="hidden text-xs font-bold text-amber-700 hover:underline cursor-pointer">查看密碼提示</button>
+        </div>
+
+        <div id="hint-display-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs text-stone-700">
+          <strong class="text-amber-800">密碼提示：</strong><span id="hint-display-text"></span>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-2xl text-sm font-bold text-white bg-stone-800 hover:bg-stone-900 shadow-sm transition cursor-pointer">登入</button>
+
+        <div class="pt-3 border-t border-stone-200 text-center">
+          <button type="button" onclick="toggleForgotSection()" class="text-xs font-bold text-stone-500 hover:text-rose-600 transition cursor-pointer">忘記密碼？</button>
+          <div id="forgot-section" class="hidden mt-3 p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-left space-y-2.5">
+            <p class="text-xs text-rose-800 leading-relaxed">
+              為保護隱私，無密碼直接重設將會清除與此帳號相關的私密紙條（公開留言會完整保留）。
+            </p>
+            <input type="text" id="forgot-confirm-input" placeholder="請輸入 RESET 確認重設" class="w-full px-3 py-2 bg-white border border-rose-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            <button type="button" onclick="confirmResetPassword()" class="w-full py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">確認重設密碼</button>
+          </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 刪除確認視窗 (取代原生 confirm) -->
-  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-900/50 backdrop-blur-xs">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-stone-200 text-center">
-      <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4 text-2xl">
-        <i class="fa-solid fa-trash-can"></i>
+  <!-- =========================================================
+       彈窗 2：新增／編輯家人成員
+       ========================================================= -->
+  <div id="member-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-900/55 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-[#FFFDF9] w-full max-w-md rounded-3xl shadow-2xl border border-amber-200 overflow-hidden">
+      <div class="px-6 py-4 bg-[#FAF6EE] border-b border-amber-200/70 flex items-center justify-between">
+        <h2 id="member-modal-title" class="text-lg font-bold text-stone-800">＋ 新增家人</h2>
+        <button type="button" onclick="closeMemberModal()" class="w-9 h-9 rounded-full hover:bg-stone-200/70 text-stone-600 flex items-center justify-center cursor-pointer">✕</button>
       </div>
-      <h3 class="text-lg font-black text-stone-800 mb-1">確定要撕下這張便條嗎？</h3>
-      <p class="text-sm text-stone-500 mb-6">撕下後這則家人留言將會被移除，無法復原喔。</p>
-      <div class="flex items-center justify-center gap-3">
-        <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-2xl font-bold text-stone-600 bg-stone-100 hover:bg-stone-200 transition cursor-pointer">
-          先留著
-        </button>
-        <button id="confirm-delete-btn" class="flex-1 py-2.5 rounded-2xl font-bold text-white bg-rose-500 hover:bg-rose-600 shadow-md transition cursor-pointer">
-          確定撕下
-        </button>
+      <form id="member-form" class="p-6 space-y-4" novalidate>
+        <input type="hidden" id="member-edit-id" />
+        <div>
+          <label for="member-name-input" class="block text-xs font-bold text-stone-600 mb-1">稱呼 / 名字</label>
+          <input type="text" id="member-name-input" placeholder="例如：外公、外婆、叔叔、小寶..." maxlength="16" class="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">選擇頭像</label>
+          <div id="member-emoji-grid" class="grid grid-cols-6 sm:grid-cols-8 gap-1.5"></div>
+        </div>
+        <div id="member-pw-section" class="space-y-3">
+          <div>
+            <label for="member-pw-input" class="block text-xs font-bold text-stone-600 mb-1">設定密碼（選填，至少 4 碼）</label>
+            <div class="relative">
+              <input type="password" id="member-pw-input" placeholder="留空則首次登入時再設定" class="w-full pr-11 pl-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+              <button type="button" onclick="togglePasswordVisibility('member-pw-input', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 p-1 cursor-pointer">👁</button>
+            </div>
+          </div>
+          <div>
+            <label for="member-hint-input" class="block text-xs font-bold text-stone-600 mb-1">密碼提示（選填）</label>
+            <input type="text" id="member-hint-input" placeholder="選填提示" class="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+          </div>
+        </div>
+        <p id="member-form-error" class="hidden text-xs font-bold text-rose-600"></p>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeMemberModal()" class="flex-1 py-2.5 rounded-2xl text-sm font-bold text-stone-600 bg-stone-100 hover:bg-stone-200 cursor-pointer">取消</button>
+          <button type="submit" id="member-form-submit" class="flex-1 py-2.5 rounded-2xl text-sm font-bold text-white bg-terracotta hover:bg-[#b55535] cursor-pointer">新增成員</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       彈窗 3：帳號與家人管理
+       ========================================================= -->
+  <div id="manage-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-900/55 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-[#FFFDF9] w-full max-w-2xl rounded-3xl shadow-2xl border border-amber-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 bg-[#FAF6EE] border-b border-amber-200/70 flex items-center justify-between shrink-0">
+        <h2 class="text-lg font-bold text-stone-800">帳號與家人管理</h2>
+        <button type="button" onclick="closeManageModal()" class="w-9 h-9 rounded-full hover:bg-stone-200/70 text-stone-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="px-6 pt-3 pb-2 bg-[#FAF6EE]/50 border-b border-stone-200 flex gap-2 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" data-mtab="account" onclick="switchManageTab('account')" class="manage-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">我的帳號</button>
+        <button type="button" data-mtab="members" onclick="switchManageTab('members')" class="manage-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">家人名單</button>
+        <button type="button" data-mtab="backup" onclick="switchManageTab('backup')" class="manage-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">資料備份</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <!-- 我的帳號 -->
+        <div id="manage-panel-account" class="space-y-5">
+          <form id="edit-profile-form" class="space-y-4">
+            <h3 class="text-sm font-bold text-stone-800 border-b border-stone-200 pb-2">基本資料</h3>
+            <div>
+              <label for="profile-name" class="block text-xs font-bold text-stone-600 mb-1">顯示名稱</label>
+              <input type="text" id="profile-name" maxlength="16" class="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-600 mb-1.5">頭像表情</label>
+              <div id="profile-emoji-grid" class="grid grid-cols-6 sm:grid-cols-8 gap-1.5"></div>
+            </div>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-stone-800 hover:bg-stone-900 cursor-pointer">儲存個人資料</button>
+          </form>
+
+          <form id="change-password-form" class="space-y-3 pt-4 border-t border-stone-200">
+            <h3 class="text-sm font-bold text-stone-800">變更密碼與提示</h3>
+            <div>
+              <label for="cp-current" class="block text-xs font-bold text-stone-600 mb-1">目前密碼</label>
+              <div class="relative">
+                <input type="password" id="cp-current" class="w-full pr-11 pl-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+                <button type="button" onclick="togglePasswordVisibility('cp-current', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 p-1 cursor-pointer">👁</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="cp-new" class="block text-xs font-bold text-stone-600 mb-1">新密碼（至少 4 碼）</label>
+                <div class="relative">
+                  <input type="password" id="cp-new" class="w-full pr-11 pl-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+                  <button type="button" onclick="togglePasswordVisibility('cp-new', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 p-1 cursor-pointer">👁</button>
+                </div>
+              </div>
+              <div>
+                <label for="cp-confirm" class="block text-xs font-bold text-stone-600 mb-1">確認新密碼</label>
+                <input type="password" id="cp-confirm" class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+              </div>
+            </div>
+            <div>
+              <label for="cp-hint" class="block text-xs font-bold text-stone-600 mb-1">密碼提示（選填）</label>
+              <input type="text" id="cp-hint" class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+            </div>
+            <p id="cp-error" class="hidden text-xs font-bold text-rose-600"></p>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-terracotta hover:bg-[#b55535] cursor-pointer">更新密碼</button>
+          </form>
+        </div>
+
+        <!-- 家人名單 -->
+        <div id="manage-panel-members" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-stone-500">新增、編輯或移除家庭成員。</p>
+            <button type="button" onclick="openAddMemberModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-terracotta hover:bg-[#b55535] cursor-pointer">＋ 新增家人</button>
+          </div>
+          <div id="manage-members-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 資料備份 -->
+        <div id="manage-panel-backup" class="hidden space-y-4">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-stone-700 leading-relaxed">
+            為嚴格保護每一位家人的隱私，匯出備份時<strong>僅包含公開留言與您有權限查看的私密紙條</strong>，絕不包含他人的私密留言。匯入時會智慧合併至現有資料，不會刪除或覆蓋其他家人的隱藏私密留言。
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="exportBackupJson()" class="p-4 rounded-2xl border-2 border-stone-200 hover:border-terracotta bg-white text-left transition cursor-pointer">
+              <div class="text-2xl mb-1">📤</div>
+              <div class="font-bold text-sm text-stone-800">匯出備份 (JSON)</div>
+              <div class="text-xs text-stone-500 mt-0.5">含家人名單、公開留言與您可見的私密紙條與照片</div>
+            </button>
+            <label for="import-backup-input" class="p-4 rounded-2xl border-2 border-stone-200 hover:border-sage bg-white text-left transition cursor-pointer block">
+              <div class="text-2xl mb-1">📥</div>
+              <div class="font-bold text-sm text-stone-800">匯入並合併備份</div>
+              <div class="text-xs text-stone-500 mt-0.5">智慧合併，不覆蓋他人隱藏的私密紙條</div>
+            </label>
+            <input type="file" id="import-backup-input" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
       </div>
     </div>
+  </div>
+
+  <!-- =========================================================
+       彈窗 4：編輯便利貼
+       ========================================================= -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-900/55 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-[#FFFDF9] w-full max-w-xl rounded-3xl shadow-2xl border border-amber-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 bg-[#FAF6EE] border-b border-amber-200/70 flex items-center justify-between shrink-0">
+        <h2 class="font-hand text-xl font-bold text-stone-800">編輯便利貼</h2>
+        <button type="button" onclick="closeEditModal()" class="w-9 h-9 rounded-full hover:bg-stone-200/70 text-stone-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form id="edit-form" class="p-6 overflow-y-auto space-y-4" novalidate>
+        <input type="hidden" id="edit-id" />
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">便利貼類型</label>
+          <div class="flex flex-wrap gap-2" id="edit-type-buttons"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1">固定樣式</label>
+            <div class="inline-flex bg-stone-100 p-1 rounded-2xl border border-stone-200">
+              <button type="button" data-edecor="pin" onclick="selectEditDecor('pin')" class="edit-decor-btn px-3 py-1 rounded-xl text-xs font-bold cursor-pointer">立體圖釘</button>
+              <button type="button" data-edecor="tape" onclick="selectEditDecor('tape')" class="edit-decor-btn px-3 py-1 rounded-xl text-xs font-bold cursor-pointer">和紙膠帶</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1">可見範圍</label>
+            <div class="inline-flex bg-stone-100 p-1 rounded-2xl border border-stone-200">
+              <button type="button" id="edit-vis-public" onclick="setEditVisibility('public')" class="px-3 py-1 rounded-xl text-xs font-bold cursor-pointer">公開</button>
+              <button type="button" id="edit-vis-secret" onclick="setEditVisibility('secret')" class="px-3 py-1 rounded-xl text-xs font-bold cursor-pointer">私密紙條</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">給誰</label>
+          <div id="edit-recipient-chips" class="flex flex-wrap gap-1.5"></div>
+          <p id="edit-secret-error" class="hidden text-xs font-bold text-rose-600 mt-1">私密紙條請選擇一位收件人！</p>
+        </div>
+        <div>
+          <label for="edit-reminder" class="block text-xs font-bold text-stone-600 mb-1">提醒時間（選填）</label>
+          <input type="datetime-local" id="edit-reminder" class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label for="edit-content" class="block text-xs font-bold text-stone-600 mb-1">留言內容</label>
+          <textarea id="edit-content" rows="3" class="w-full p-4 rounded-2xl border-2 font-hand text-xl leading-relaxed text-stone-800 focus:outline-none"></textarea>
+          <p id="edit-error" class="hidden text-xs font-bold text-rose-600 mt-1">請輸入內容或保留至少一張照片！</p>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <label for="edit-photo-input" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-50 border border-stone-300 cursor-pointer">
+              📷 新增照片 <span id="edit-photo-count" class="text-stone-500">(0/4)</span>
+            </label>
+            <input type="file" id="edit-photo-input" accept="image/*" multiple class="hidden" />
+          </div>
+          <div id="edit-photo-previews" class="flex flex-wrap gap-2.5 empty:hidden"></div>
+        </div>
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+          <input type="checkbox" id="edit-pinned" class="w-4 h-4 rounded accent-rose-600 cursor-pointer" />
+          <span class="text-sm font-bold text-stone-700">設為置頂</span>
+        </label>
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-stone-200">
+          <button type="button" onclick="closeEditModal()" class="px-5 py-2.5 rounded-2xl text-sm font-bold text-stone-600 hover:bg-stone-100 cursor-pointer">取消</button>
+          <button type="submit" class="px-6 py-2.5 rounded-2xl text-sm font-bold text-white bg-stone-800 hover:bg-stone-900 cursor-pointer">儲存變更</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       彈窗 5：自訂確認視窗
+       ========================================================= -->
+  <div id="confirm-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-stone-900/55 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="modal-pop bg-[#FFFDF9] w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-stone-200 text-center">
+      <h3 id="confirm-modal-title" class="text-lg font-bold text-stone-800 mb-2">確定要執行嗎？</h3>
+      <p id="confirm-modal-desc" class="text-sm text-stone-500 mb-6"></p>
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-2xl text-sm font-bold text-stone-600 bg-stone-100 hover:bg-stone-200 cursor-pointer">取消</button>
+        <button type="button" id="confirm-action-btn" class="flex-1 py-2.5 rounded-2xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       彈窗 6：照片燈箱 (Lightbox)
+       ========================================================= -->
+  <div id="lightbox-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/90 p-4 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <button type="button" onclick="closeLightbox()" aria-label="關閉燈箱" class="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl flex items-center justify-center cursor-pointer">✕</button>
+    <button type="button" id="lightbox-prev" onclick="navigateLightbox(-1)" aria-label="上一張" class="hidden absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white text-2xl flex items-center justify-center cursor-pointer">‹</button>
+    <div class="max-w-4xl max-h-[88vh] flex flex-col items-center gap-3">
+      <img id="lightbox-img" src="" alt="留言照片預覽" class="max-w-full max-h-[78vh] rounded-2xl shadow-2xl object-contain bg-stone-900" />
+      <div class="flex items-center gap-4 text-white text-sm">
+        <span id="lightbox-counter" class="font-bold">1 / 1</span>
+        <a id="lightbox-download" href="#" download="family-memo-photo.jpg" class="px-4 py-1.5 rounded-full bg-white/20 hover:bg-white/30 font-bold transition">下載照片</a>
+      </div>
+    </div>
+    <button type="button" id="lightbox-next" onclick="navigateLightbox(1)" aria-label="下一張" class="hidden absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white text-2xl flex items-center justify-center cursor-pointer">›</button>
   </div>
 
   <script>
-    /**
-     * 5 大顏色分類設定 (完全依照指定色碼與繁體中文名稱)
-     */
-    const CATEGORIES = {
-      reminder: {
-        id: 'reminder',
-        label: '提醒與家務',
-        emoji: '🔔',
-        iconClass: 'fa-solid fa-bell',
-        bgHex: '#FFF3B0',
-        bgClass: 'bg-[#FFF3B0]',
-        borderClass: 'border-[#F3DF7C]',
-        badgeBg: 'bg-amber-900/10 text-amber-950',
-        pinColor: 'bg-amber-500',
-        ringColor: 'ring-amber-400'
-      },
-      health: {
-        id: 'health',
-        label: '健康與吃藥',
-        emoji: '💊',
-        iconClass: 'fa-solid fa-heart-pulse',
-        bgHex: '#D8F3DC',
-        bgClass: 'bg-[#D8F3DC]',
-        borderClass: 'border-[#B5E2BC]',
-        badgeBg: 'bg-emerald-900/10 text-emerald-950',
-        pinColor: 'bg-emerald-500',
-        ringColor: 'ring-emerald-400'
-      },
-      food: {
-        id: 'food',
-        label: '餐點與冰箱',
-        emoji: '🍱',
-        iconClass: 'fa-solid fa-utensils',
-        bgHex: '#FFD8BE',
-        bgClass: 'bg-[#FFD8BE]',
-        borderClass: 'border-[#F5BE9B]',
-        badgeBg: 'bg-orange-900/10 text-orange-950',
-        pinColor: 'bg-orange-500',
-        ringColor: 'ring-orange-400'
-      },
-      schedule: {
-        id: 'schedule',
-        label: '行程與外出',
-        emoji: '🚗',
-        iconClass: 'fa-solid fa-car-side',
-        bgHex: '#D8EAFE',
-        bgClass: 'bg-[#D8EAFE]',
-        borderClass: 'border-[#B4D3F5]',
-        badgeBg: 'bg-sky-900/10 text-sky-950',
-        pinColor: 'bg-sky-500',
-        ringColor: 'ring-sky-400'
-      },
-      love: {
-        id: 'love',
-        label: '暖心小語',
-        emoji: '❤️',
-        iconClass: 'fa-solid fa-heart',
-        bgHex: '#FFD6E0',
-        bgClass: 'bg-[#FFD6E0]',
-        borderClass: 'border-[#F5B5C5]',
-        badgeBg: 'bg-rose-900/10 text-rose-950',
-        pinColor: 'bg-rose-500',
-        ringColor: 'ring-rose-400'
-      }
+    /* =====================================================================
+       常數與預設成員（0 則預設留言、0 個預設範本按鈕）
+       ===================================================================== */
+    const STORAGE_KEY = 'family_memo_board_private_v4';
+    const IDB_NAME = 'family_memo_photos_v4';
+    const IDB_STORE = 'images';
+    const PHOTO_FALLBACK_PREFIX = 'family_memo_photo_fb_v4_';
+    const MAX_PHOTOS_PER_NOTE = 4;
+
+    const NOTE_TYPES = {
+      reminder: { id: 'reminder', label: '提醒與家務', icon: '🔔', bg: '#FFF3B0', accent: '#D9A700', border: 'rgba(217, 167, 0, 0.48)' },
+      health: { id: 'health', label: '健康與吃藥', icon: '💊', bg: '#D8F3DC', accent: '#2D8A57', border: 'rgba(45, 138, 87, 0.44)' },
+      food: { id: 'food', label: '餐點與冰箱', icon: '🍱', bg: '#FFD8BE', accent: '#D96B27', border: 'rgba(217, 107, 39, 0.44)' },
+      schedule: { id: 'schedule', label: '行程與外出', icon: '🗓️', bg: '#D8EAFE', accent: '#2B6CB0', border: 'rgba(43, 108, 176, 0.44)' },
+      love: { id: 'love', label: '暖心小語', icon: '💌', bg: '#FFD6E0', accent: '#D64572', border: 'rgba(214, 69, 114, 0.44)' },
     };
 
-    /**
-     * 家庭成員快速點選清單
-     */
-    const SENDER_OPTIONS = ['媽媽', '爸爸', '爺爺', '奶奶', '哥哥', '姊姊', '弟弟', '妹妹'];
-    const RECIPIENT_OPTIONS = ['全家人', '媽媽', '爸爸', '爺爺奶奶', '寶貝', '孩子們'];
-
-    /**
-     * 6 個一鍵快速留言範本 (Quick Template Chips)
-     */
-    const QUICK_TEMPLATES = [
-      {
-        chipText: '💊 記得飯後準時吃藥喔！',
-        content: '記得飯後準時吃藥喔！配溫開水慢慢喝，身體才會健康。',
-        category: 'health',
-        sender: '媽媽',
-        recipient: '爺爺奶奶'
-      },
-      {
-        chipText: '🍱 晚餐在電鍋裡保溫，記得熱來吃',
-        content: '晚餐在電鍋裡保溫，冰箱還有切好的水果，回來記得熱來吃喔！',
-        category: 'food',
-        sender: '媽媽',
-        recipient: '全家人'
-      },
-      {
-        chipText: '🔑 出門記得帶鑰匙、關瓦斯和門窗',
-        content: '出門記得帶鑰匙、檢查瓦斯爐有沒有關好，陽台門窗也要記得鎖上！',
-        category: 'reminder',
-        sender: '爸爸',
-        recipient: '全家人'
-      },
-      {
-        chipText: '🧥 今天降溫變冷了，多加件外套！',
-        content: '今天氣象說會降溫變冷，早晚溫差大，出門記得多加件保暖外套和圍巾！',
-        category: 'love',
-        sender: '奶奶',
-        recipient: '寶貝'
-      },
-      {
-        chipText: '🥛 冰箱沒牛奶和雞蛋了，順路買一下',
-        content: '冰箱沒牛奶和雞蛋了，下午誰下班下課有順路的話，幫忙去超商買一下喔～',
-        category: 'food',
-        sender: '姊姊',
-        recipient: '全家人'
-      },
-      {
-        chipText: '🚗 今晚加班會晚點回家，先吃飯不用等我',
-        content: '今晚公司加班會晚點回家，大家先吃飯不用等我，我有吃過便當了！',
-        category: 'schedule',
-        sender: '爸爸',
-        recipient: '全家人'
-      }
+    const FAMILY_EMOJIS = [
+      '👨', '👩', '👴', '👵', '👦', '👧', '🧒', '👧🏻',
+      '🧑', '👨🏻', '👩🏻', '👶', '🧔', '🧓', '🐶', '🐱',
+      '🐻', '🐰', '🐼', '🦊', '🌸', '🌻', '🍀', '⭐',
     ];
 
-    /**
-     * 首次造訪預載的 5 則溫馨繁體中文家庭示範留言 (涵蓋 5 種分類)
-     */
-    const getDefaultNotes = () => {
-      const now = Date.now();
-      return [
-        {
-          id: 'memo-1',
-          category: 'food',
-          sender: '媽媽',
-          recipient: '全家人',
-          content: '晚餐的控肉和炒高麗菜在電鍋裡保溫，冰箱下層還有冰鎮綠豆湯，下班下課回來記得熱來吃喔！',
-          pinned: true,
-          completed: false,
-          hearts: 4,
-          rotation: -1.4,
-          createdAt: now - 1000 * 60 * 15 // 15 分鐘前
-        },
-        {
-          id: 'memo-2',
-          category: 'health',
-          sender: '爸爸',
-          recipient: '爺爺奶奶',
-          content: '記得飯後半小時要準時吃血壓藥和維他命喔！下午有空記得量一下血壓記錄在桌曆上。',
-          pinned: true,
-          completed: false,
-          hearts: 3,
-          rotation: 1.5,
-          createdAt: now - 1000 * 60 * 48 // 48 分鐘前
-        },
-        {
-          id: 'memo-3',
-          category: 'schedule',
-          sender: '哥哥',
-          recipient: '爸爸媽媽',
-          content: '今晚系上有專題討論會晚點回家，大約 20:30 到家，我會在外面吃飽再回去，不用幫我留飯！',
-          pinned: false,
-          completed: false,
-          hearts: 2,
-          rotation: -1.1,
-          createdAt: now - 1000 * 60 * 130 // 2 小時前
-        },
-        {
-          id: 'memo-4',
-          category: 'reminder',
-          sender: '妹妹',
-          recipient: '全家人',
-          content: '晚上 8 點垃圾車會來，我已經把廚房跟客廳的垃圾打包放在玄關門口了，誰有空幫忙拿下去倒一下～',
-          pinned: false,
-          completed: true,
-          hearts: 3,
-          rotation: 1.2,
-          createdAt: now - 1000 * 60 * 260 // 4 小時前
-        },
-        {
-          id: 'memo-5',
-          category: 'love',
-          sender: '奶奶',
-          recipient: '全家人',
-          content: '今天天氣轉涼了，大家出門上班上學都要多穿一件外套，騎車開車慢慢騎，平安回家最重要 ❤️',
-          pinned: false,
-          completed: false,
-          hearts: 6,
-          rotation: -1.5,
-          createdAt: now - 1000 * 60 * 60 * 19 // 昨天
-        }
-      ];
-    };
+    const DEFAULT_MEMBERS = [
+      { id: 'm_dad', name: '爸爸', avatar: '👨', salt: '', passwordHash: null, passwordHint: '' },
+      { id: 'm_mom', name: '媽媽', avatar: '👩', salt: '', passwordHash: null, passwordHint: '' },
+      { id: 'm_grandpa', name: '爺爺', avatar: '👴', salt: '', passwordHash: null, passwordHint: '' },
+      { id: 'm_grandma', name: '奶奶', avatar: '👵', salt: '', passwordHash: null, passwordHint: '' },
+      { id: 'm_bro', name: '哥哥', avatar: '👦', salt: '', passwordHash: null, passwordHint: '' },
+      { id: 'm_sis', name: '姊姊', avatar: '👧', salt: '', passwordHash: null, passwordHint: '' },
+      { id: 'm_youngbro', name: '弟弟', avatar: '🧒', salt: '', passwordHash: null, passwordHint: '' },
+      { id: 'm_youngsis', name: '妹妹', avatar: '👧🏻', salt: '', passwordHash: null, passwordHint: '' },
+    ];
 
-    // 全域狀態管理
-    const STORAGE_KEY = 'tw_family_memo_board_v1';
-    let notes = [];
-    let currentFilter = 'all'; // 'all' | 'pinned' | categoryId
-    let searchQuery = '';
-    let hideCompleted = false;
-    let inlineSelectedCategory = 'reminder';
-    let modalSelectedCategory = 'reminder';
-    let noteIdToDelete = null;
-    let isComposerOpen = true;
-
-    /**
-     * 初始化應用程式
-     */
-    window.addEventListener('DOMContentLoaded', () => {
-      updateHeaderDate();
-      loadNotes();
-      renderCategoryFilters();
-      renderQuickTemplates();
-      setupInlineComposer();
-      setupModalUI();
-      bindEvents();
-      renderNotes();
-    });
-
-    /**
-     * 更新頂部繁體中文日期與問候語
-     */
-    function updateHeaderDate() {
-      const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-      const now = new Date();
-      const year = now.getFullYear();
-      const month = now.getMonth() + 1;
-      const day = now.getDate();
-      const weekday = weekdays[now.getDay()];
-      document.getElementById('live-date-greeting').textContent = `今天是 ${year} 年 ${month} 月 ${day} 日 ${weekday} • 家人專屬溫馨留言板`;
+    /* =====================================================================
+       核心隱私過濾函式（唯一真實來源）
+       ===================================================================== */
+    function canViewNote(note, user) {
+      if (!user) return false;
+      if (!note.isSecret && note.visibility !== 'secret') return true;
+      return note.authorId === user.id || note.recipientId === user.id;
     }
 
-    /**
-     * LocalStorage 讀取與儲存
-     */
-    function loadNotes() {
+    /* =====================================================================
+       應用程式狀態
+       ===================================================================== */
+    let appData = {
+      members: [],
+      notes: [], // 初始完全為空
+      rememberedMemberId: null,
+    };
+
+    let currentUser = null;
+    let photoCache = new Map();
+    let idbInstance = null;
+    let useIdbFallback = false;
+
+    let authTargetMemberId = null;
+    let memberSelectedEmoji = FAMILY_EMOJIS[0];
+    let profileSelectedEmoji = FAMILY_EMOJIS[0];
+
+    let composerCollapsed = false;
+    let composerType = 'reminder';
+    let composerDecor = 'pin';
+    let composerVisibility = 'public';
+    let composerRecipientId = null; // null => 全家人 (僅 public)
+    let composerPendingPhotos = [];
+
+    let editType = 'reminder';
+    let editDecor = 'pin';
+    let editVisibility = 'public';
+    let editRecipientId = null;
+    let editPhotos = [];
+
+    let activeTab = 'all'; // all | public | secret_all | secret_in | secret_out | unread | completed
+    let activeCategory = 'all';
+    let sortMode = 'newest';
+    let searchQuery = '';
+
+    let pendingConfirmAction = null;
+    let lightboxImages = [];
+    let lightboxIndex = 0;
+    let pendingDeleteUndo = null;
+
+    /* =====================================================================
+       SHA-256（Web Crypto + 純 JS Fallback）
+       ===================================================================== */
+    function sha256PureJS(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      let result = '';
+      const words = [];
+      const asciiBitLength = ascii.length * 8;
+      let hash = (sha256PureJS.h = sha256PureJS.h || []);
+      const k = (sha256PureJS.k = sha256PureJS.k || []);
+      let primeCounter = k.length;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += '\x80';
+      while ((ascii.length % 64) - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words.length] = (asciiBitLength / maxWord) | 0;
+      words[words.length] = asciiBitLength;
+      const h = hash.slice(0);
+      for (let j = 0; j < words.length; ) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = h.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = h[0], e = h[4];
+          const temp1 =
+            h[7] +
+            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+            ((e & h[5]) ^ (~e & h[6])) +
+            k[i] +
+            (w[i] =
+              i < 16
+                ? w[i]
+                : (w[i - 16] +
+                    (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                    w[i - 7] +
+                    (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                  0);
+          const temp2 =
+            (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+            ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+          h.unshift((temp1 + temp2) | 0);
+          h[4] = (h[4] + temp1) | 0;
+          h.pop();
+        }
+        for (let i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (h[i] >> (j * 8)) & 255;
+          result += (b < 16 ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    async function hashPassword(salt, password) {
+      const text = `${salt}:${password}`;
+      try {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const data = new TextEncoder().encode(text);
+          const digest = await window.crypto.subtle.digest('SHA-256', data);
+          return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      return sha256PureJS(unescape(encodeURIComponent(text)));
+    }
+
+    function generateSalt() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      let out = '';
+      for (let i = 0; i < 16; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    /* =====================================================================
+       IndexedDB 照片儲存（含 localStorage Fallback + try/catch）
+       ===================================================================== */
+    function initIndexedDB() {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) {
+            useIdbFallback = true;
+            resolve();
+            return;
+          }
+          const req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            idbInstance = e.target.result;
+            resolve();
+          };
+          req.onerror = () => {
+            useIdbFallback = true;
+            resolve();
+          };
+        } catch (e) {
+          useIdbFallback = true;
+          resolve();
+        }
+      });
+    }
+
+    function savePhotoToStore(id, dataUrl) {
+      photoCache.set(id, dataUrl);
+      if (useIdbFallback || !idbInstance) {
+        try {
+          localStorage.setItem(PHOTO_FALLBACK_PREFIX + id, dataUrl);
+          return Promise.resolve(true);
+        } catch (e) {
+          showToast('儲存空間已滿，無法儲存更多照片', 'error');
+          return Promise.resolve(false);
+        }
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = idbInstance.transaction([IDB_STORE], 'readwrite');
+          tx.objectStore(IDB_STORE).put({ id, dataUrl, createdAt: Date.now() });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => {
+            try {
+              localStorage.setItem(PHOTO_FALLBACK_PREFIX + id, dataUrl);
+              resolve(true);
+            } catch (e) {
+              showToast('照片儲存失敗，空間可能不足', 'error');
+              resolve(false);
+            }
+          };
+        } catch (e) {
+          useIdbFallback = true;
+          try {
+            localStorage.setItem(PHOTO_FALLBACK_PREFIX + id, dataUrl);
+            resolve(true);
+          } catch (err) {
+            showToast('儲存空間已滿，無法儲存更多照片', 'error');
+            resolve(false);
+          }
+        }
+      });
+    }
+
+    function getPhotoFromStore(id) {
+      if (photoCache.has(id)) return Promise.resolve(photoCache.get(id));
+      if (useIdbFallback || !idbInstance) {
+        try {
+          const val = localStorage.getItem(PHOTO_FALLBACK_PREFIX + id);
+          if (val) photoCache.set(id, val);
+          return Promise.resolve(val || null);
+        } catch (e) {
+          return Promise.resolve(null);
+        }
+      }
+      return new Promise((resolve) => {
+        try {
+          const req = idbInstance.transaction([IDB_STORE], 'readonly').objectStore(IDB_STORE).get(id);
+          req.onsuccess = () => {
+            if (req.result && req.result.dataUrl) {
+              photoCache.set(id, req.result.dataUrl);
+              resolve(req.result.dataUrl);
+            } else {
+              try {
+                const fb = localStorage.getItem(PHOTO_FALLBACK_PREFIX + id);
+                if (fb) photoCache.set(id, fb);
+                resolve(fb || null);
+              } catch (e) { resolve(null); }
+            }
+          };
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    function deletePhotoFromStore(id) {
+      photoCache.delete(id);
+      try { localStorage.removeItem(PHOTO_FALLBACK_PREFIX + id); } catch (e) {}
+      if (useIdbFallback || !idbInstance) return Promise.resolve();
+      return new Promise((resolve) => {
+        try {
+          const tx = idbInstance.transaction([IDB_STORE], 'readwrite');
+          tx.objectStore(IDB_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          reject(new Error('請選擇有效的圖片檔案'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('讀取圖片失敗'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('圖片格式無法解析'));
+          img.onload = () => {
+            const maxEdge = 1000;
+            let { width, height } = img;
+            if (width > maxEdge || height > maxEdge) {
+              if (width >= height) {
+                height = Math.round((height * maxEdge) / width);
+                width = maxEdge;
+              } else {
+                width = Math.round((width * maxEdge) / height);
+                height = maxEdge;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            try {
+              resolve(canvas.toDataURL('image/jpeg', 0.78));
+            } catch (e) {
+              reject(new Error('壓縮圖片失敗'));
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* =====================================================================
+       資料讀寫與標準化
+       ===================================================================== */
+    function loadAppData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          notes = JSON.parse(raw);
+          const parsed = JSON.parse(raw);
+          appData.members = Array.isArray(parsed.members) && parsed.members.length > 0
+            ? parsed.members
+            : DEFAULT_MEMBERS.map((m) => ({ ...m }));
+          appData.notes = Array.isArray(parsed.notes) ? parsed.notes : [];
+          appData.rememberedMemberId = parsed.rememberedMemberId || null;
         } else {
-          notes = getDefaultNotes();
-          saveNotes();
+          appData.members = DEFAULT_MEMBERS.map((m) => ({ ...m }));
+          appData.notes = [];
+          appData.rememberedMemberId = null;
+          saveAppData();
         }
-      } catch (err) {
-        console.error('讀取留言失敗:', err);
-        notes = getDefaultNotes();
+      } catch (e) {
+        appData.members = DEFAULT_MEMBERS.map((m) => ({ ...m }));
+        appData.notes = [];
+        appData.rememberedMemberId = null;
       }
     }
 
-    function saveNotes() {
+    function saveAppData() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-      } catch (err) {
-        console.error('儲存留言失敗:', err);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('儲存空間已滿，無法寫入資料', 'error');
       }
     }
 
-    /**
-     * 恢復預設範例留言
-     */
-    function resetDemoNotes() {
-      notes = getDefaultNotes();
-      saveNotes();
-      currentFilter = 'all';
+    /* =====================================================================
+       工具函式
+       ===================================================================== */
+    function getMember(id) {
+      return appData.members.find((m) => m.id === id) || null;
+    }
+
+    function getVisibleNotes() {
+      return appData.notes.filter((n) => canViewNote(n, currentUser));
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+
+    function formatTimestamp(ts) {
+      const d = new Date(ts);
+      return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function getReminderStatus(dateTimeStr) {
+      if (!dateTimeStr) return null;
+      const d = new Date(dateTimeStr);
+      if (isNaN(d.getTime())) return null;
+      const diffMs = d.getTime() - Date.now();
+      const label = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      if (diffMs < 0) return { label, status: 'overdue', badge: '已到期' };
+      if (diffMs < 24 * 60 * 60 * 1000) return { label, status: 'soon', badge: '即將到期' };
+      return { label, status: 'normal', badge: '' };
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+      btn.classList.toggle('text-terracotta', input.type === 'text');
+    }
+
+    /* =====================================================================
+       畫面切換與登出徹底清空狀態
+       ===================================================================== */
+    function showLoginScreen() {
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('app-screen').classList.add('hidden');
+      renderLoginGrid();
+    }
+
+    function showAppScreen() {
+      if (!currentUser) return;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+
+      document.getElementById('header-user-avatar').textContent = currentUser.avatar;
+      document.getElementById('header-user-name').textContent = currentUser.name;
+      document.getElementById('composer-sender-avatar').textContent = currentUser.avatar;
+      document.getElementById('composer-sender-name').textContent = currentUser.name;
+
+      renderComposerTypeButtons();
+      applyComposerTheme();
+      renderComposerRecipientChips();
+      renderBoard();
+    }
+
+    function logoutAndLock() {
+      currentUser = null;
+      appData.rememberedMemberId = null;
+      saveAppData();
+
+      // 立即清空 DOM 與暫存狀態，避免下一位使用者窺探殘留資訊
+      document.getElementById('notes-grid').innerHTML = '';
+      document.getElementById('pinned-grid').innerHTML = '';
+      document.getElementById('pinned-section').classList.add('hidden');
+      document.getElementById('unread-banner').classList.add('hidden');
+      document.getElementById('reminder-banner').classList.add('hidden');
+      document.getElementById('filter-tab-bar').innerHTML = '';
+      document.getElementById('filter-category-bar').innerHTML = '';
+
+      activeTab = 'all';
+      activeCategory = 'all';
+      sortMode = 'newest';
       searchQuery = '';
       document.getElementById('search-input').value = '';
       document.getElementById('clear-search-btn').classList.add('hidden');
-      renderCategoryFilters();
-      renderNotes();
-      showToast('已重新載入 5 則溫馨家人示範留言！', 'success');
-    }
+      document.getElementById('sort-select').value = 'newest';
 
-    /**
-     * 收合／展開頂部直接留言框
-     */
-    function toggleComposerCard() {
-      const card = document.getElementById('inline-composer-card');
-      const label = document.getElementById('composer-toggle-label');
-      isComposerOpen = !isComposerOpen;
-      if (isComposerOpen) {
-        card.classList.remove('hidden');
-        label.textContent = '收合留言框';
-      } else {
-        card.classList.add('hidden');
-        label.textContent = '展開留言框';
+      // 清除所有復原暫存與 Toast
+      if (pendingDeleteUndo) {
+        if (pendingDeleteUndo.timer) clearTimeout(pendingDeleteUndo.timer);
+        if (Array.isArray(pendingDeleteUndo.photoBackup)) {
+          pendingDeleteUndo.photoBackup.forEach((p) => deletePhotoFromStore(p.id));
+        }
+        pendingDeleteUndo = null;
       }
+      document.getElementById('toast-container').innerHTML = '';
+
+      // 關閉所有彈窗與燈箱
+      closeManageModal();
+      closeEditModal();
+      closeConfirmModal();
+      closeLightbox();
+      document.getElementById('lightbox-img').src = '';
+
+      showLoginScreen();
+      showToast('已鎖定並返回成員選擇畫面');
     }
 
-    /**
-     * 渲染頂部分類篩選列 (全部留言 / 📌 置頂重要 / 5 大分類)
-     */
-    function renderCategoryFilters() {
-      const container = document.getElementById('category-filters');
-      const totalCount = notes.length;
-      const pinnedCount = notes.filter(n => n.pinned).length;
+    /* =====================================================================
+       登入畫面（零未讀徽章、零私密提示）
+       ===================================================================== */
+    function renderLoginGrid() {
+      const grid = document.getElementById('login-members-grid');
+      const cardsHtml = appData.members
+        .map((m) => `
+          <button
+            type="button"
+            onclick="openAuthModal('${m.id}')"
+            class="bg-[#FFFDF9] hover:bg-amber-50/70 border-2 border-amber-200/80 hover:border-terracotta/60 rounded-3xl p-5 flex flex-col items-center justify-center gap-2 shadow-sm hover:shadow-md hover:-translate-y-1 transition cursor-pointer"
+          >
+            <span class="text-5xl mb-0.5">${escapeHtml(m.avatar)}</span>
+            <span class="text-lg font-bold text-stone-800">${escapeHtml(m.name)}</span>
+            ${
+              m.passwordHash
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-600 border border-stone-200">🔒 輸入密碼登入</span>`
+                : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">首次使用請設定密碼</span>`
+            }
+          </button>
+        `)
+        .join('');
 
-      let html = `
-        <button 
-          onclick="setFilter('all')" 
-          class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer border ${
-            currentFilter === 'all' 
-              ? 'bg-stone-800 text-white border-stone-800 shadow-xs' 
-              : 'bg-white text-stone-700 border-stone-200 hover:bg-amber-50'
-          }"
+      const addCardHtml = `
+        <button
+          type="button"
+          onclick="openAddMemberModal()"
+          class="bg-[#FAF6EE]/80 hover:bg-white border-2 border-dashed border-stone-300 hover:border-terracotta rounded-3xl p-5 flex flex-col items-center justify-center gap-2 text-stone-500 hover:text-terracotta transition cursor-pointer min-h-[150px]"
         >
-          <span>📋 全部留言</span>
-          <span class="px-1.5 py-0.2 rounded-full text-[11px] ${currentFilter === 'all' ? 'bg-stone-600 text-white' : 'bg-stone-100 text-stone-600'}">${totalCount}</span>
-        </button>
-
-        <button 
-          onclick="setFilter('pinned')" 
-          class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer border ${
-            currentFilter === 'pinned' 
-              ? 'bg-rose-600 text-white border-rose-600 shadow-xs' 
-              : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'
-          }"
-        >
-          <span>📌 置頂重要</span>
-          <span class="px-1.5 py-0.2 rounded-full text-[11px] ${currentFilter === 'pinned' ? 'bg-rose-800 text-white' : 'bg-rose-100 text-rose-700'}">${pinnedCount}</span>
+          <span class="text-3xl font-light">＋</span>
+          <span class="text-sm font-bold">新增家人</span>
         </button>
       `;
 
-      Object.values(CATEGORIES).forEach(cat => {
-        const count = notes.filter(n => n.category === cat.id).length;
-        const isActive = currentFilter === cat.id;
-        html += `
-          <button 
-            onclick="setFilter('${cat.id}')" 
-            class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer border ${
-              isActive 
-                ? `${cat.bgClass} text-stone-900 border-stone-500 shadow-xs ring-2 ${cat.ringColor}` 
-                : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'
-            }"
-          >
-            <span>${cat.emoji} ${cat.label}</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[11px] bg-black/5 text-stone-700">${count}</span>
-          </button>
-        `;
-      });
-
-      container.innerHTML = html;
+      grid.innerHTML = cardsHtml + addCardHtml;
     }
 
-    function setFilter(filterKey) {
-      currentFilter = filterKey;
-      renderCategoryFilters();
-      renderNotes();
-    }
+    function openAuthModal(memberId) {
+      const m = getMember(memberId);
+      if (!m) return;
+      authTargetMemberId = memberId;
+      document.getElementById('auth-modal-avatar').textContent = m.avatar;
+      document.getElementById('auth-modal-title').textContent = m.name;
 
-    /**
-     * 渲染 6 個快速範本 (支援點擊填入編輯，或點擊「一秒貼上」直接發布)
-     */
-    function renderQuickTemplates() {
-      const grid = document.getElementById('quick-templates-grid');
-      grid.innerHTML = QUICK_TEMPLATES.map((tpl, index) => {
-        const cat = CATEGORIES[tpl.category];
-        return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl ${cat.bgClass} border ${cat.borderClass} shadow-2xs transition hover:brightness-[0.98]">
-            <button 
-              type="button"
-              onclick="fillInlineFromTemplate(${index})"
-              title="點擊將此範本填入下方留言框"
-              class="text-left text-xs sm:text-sm font-bold text-stone-800 flex-1 leading-snug cursor-pointer hover:underline"
-            >
-              ${tpl.chipText}
-            </button>
-            <button 
-              type="button"
-              onclick="instantPostTemplate(${index})"
-              title="不需修改，直接貼到留言板"
-              class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white/85 hover:bg-white text-stone-800 font-bold text-xs shadow-2xs border border-black/10 active:scale-95 transition cursor-pointer"
-            >
-              直接貼上
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
+      const setupForm = document.getElementById('setup-password-form');
+      const loginForm = document.getElementById('login-password-form');
 
-    // 將範本填入直接留言框，方便長輩微調後送出
-    function fillInlineFromTemplate(index) {
-      const tpl = QUICK_TEMPLATES[index];
-      if (!tpl) return;
+      if (!m.passwordHash) {
+        document.getElementById('auth-modal-subtitle').textContent = '首次設定密碼';
+        setupForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        document.getElementById('setup-pw').value = '';
+        document.getElementById('setup-pw-confirm').value = '';
+        document.getElementById('setup-hint').value = '';
+        document.getElementById('setup-remember').checked = false;
+        document.getElementById('setup-error').classList.add('hidden');
+        setTimeout(() => document.getElementById('setup-pw').focus(), 60);
+      } else {
+        document.getElementById('auth-modal-subtitle').textContent = '請輸入密碼登入';
+        setupForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        document.getElementById('login-pw').value = '';
+        document.getElementById('login-remember').checked = false;
+        document.getElementById('login-error').classList.add('hidden');
+        document.getElementById('hint-display-box').classList.add('hidden');
+        document.getElementById('forgot-section').classList.add('hidden');
+        document.getElementById('forgot-confirm-input').value = '';
 
-      if (!isComposerOpen) toggleComposerCard();
-
-      selectInlineCategory(tpl.category);
-      document.getElementById('inline-sender').value = tpl.sender;
-      document.getElementById('inline-recipient').value = tpl.recipient;
-      const textarea = document.getElementById('inline-content');
-      textarea.value = tpl.content;
-      textarea.focus();
-      textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showToast('已帶入快速範本，確認後按「貼上留言」即可！', 'info');
-    }
-
-    // 一鍵直接貼上留言板
-    function instantPostTemplate(index) {
-      const tpl = QUICK_TEMPLATES[index];
-      if (!tpl) return;
-
-      const randomRot = Number(((Math.random() * 3) - 1.5).toFixed(2));
-      const newNote = {
-        id: 'memo-' + Date.now(),
-        category: tpl.category,
-        sender: tpl.sender,
-        recipient: tpl.recipient,
-        content: tpl.content,
-        pinned: false,
-        completed: false,
-        hearts: 0,
-        rotation: randomRot,
-        createdAt: Date.now()
-      };
-
-      notes.unshift(newNote);
-      saveNotes();
-      renderCategoryFilters();
-      renderNotes();
-      showToast(`已一鍵貼上「${tpl.chipText}」📌`, 'success');
-    }
-
-    /**
-     * 設定頂部直接留言框 (Inline Composer)
-     */
-    function setupInlineComposer() {
-      const pillsContainer = document.getElementById('inline-category-pills');
-      pillsContainer.innerHTML = Object.values(CATEGORIES).map(cat => `
-        <button 
-          type="button"
-          data-inline-cat="${cat.id}"
-          onclick="selectInlineCategory('${cat.id}')"
-          class="inline-cat-pill px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer border ${cat.bgClass} ${cat.borderClass} text-stone-800"
-        >
-          <span>${cat.emoji}</span>
-          <span>${cat.label}</span>
-        </button>
-      `).join('');
-
-      document.getElementById('inline-sender-chips').innerHTML = SENDER_OPTIONS.map(name => `
-        <button type="button" onclick="document.getElementById('inline-sender').value='${name}'" class="px-2 py-0.5 text-[11px] font-bold bg-stone-100 hover:bg-amber-100 text-stone-600 hover:text-amber-900 rounded-lg transition cursor-pointer">
-          ${name}
-        </button>
-      `).join('');
-
-      document.getElementById('inline-recipient-chips').innerHTML = RECIPIENT_OPTIONS.map(name => `
-        <button type="button" onclick="document.getElementById('inline-recipient').value='${name}'" class="px-2 py-0.5 text-[11px] font-bold bg-stone-100 hover:bg-amber-100 text-stone-600 hover:text-amber-900 rounded-lg transition cursor-pointer">
-          ${name}
-        </button>
-      `).join('');
-
-      selectInlineCategory('reminder');
-    }
-
-    function selectInlineCategory(catId) {
-      inlineSelectedCategory = catId;
-      const cat = CATEGORIES[catId];
-      const textarea = document.getElementById('inline-content');
-
-      Object.values(CATEGORIES).forEach(c => {
-        textarea.classList.remove(c.bgClass);
-      });
-      textarea.classList.add(cat.bgClass);
-
-      document.querySelectorAll('.inline-cat-pill').forEach(btn => {
-        if (btn.dataset.inlineCat === catId) {
-          btn.classList.add('ring-2', 'ring-stone-800', 'scale-[1.03]', 'shadow-xs');
+        const hintBtn = document.getElementById('show-hint-btn');
+        if (m.passwordHint) {
+          hintBtn.classList.remove('hidden');
+          document.getElementById('hint-display-text').textContent = m.passwordHint;
         } else {
-          btn.classList.remove('ring-2', 'ring-stone-800', 'scale-[1.03]', 'shadow-xs');
+          hintBtn.classList.add('hidden');
         }
-      });
+        setTimeout(() => document.getElementById('login-pw').focus(), 60);
+      }
+
+      const modal = document.getElementById('auth-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    /**
-     * 格式化相對時間 (繁體中文)
-     */
-    function formatRelativeTime(timestamp) {
-      const diffSec = Math.floor((Date.now() - timestamp) / 1000);
-      if (diffSec < 60) return '剛剛貼上';
-      const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) return `${diffMin} 分鐘前`;
-      const diffHour = Math.floor(diffMin / 60);
-      if (diffHour < 24) return `${diffHour} 小時前`;
-
-      const date = new Date(timestamp);
-      const month = date.getMonth() + 1;
-      const day = date.getDate();
-      const hours = String(date.getHours()).padStart(2, '0');
-      const minutes = String(date.getMinutes()).padStart(2, '0');
-      return `${month}/${day} ${hours}:${minutes}`;
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      authTargetMemberId = null;
     }
 
-    /**
-     * 渲染所有便利貼卡片到留言板
-     */
-    function renderNotes() {
-      const board = document.getElementById('notes-board');
-      const emptyState = document.getElementById('empty-state');
-      const countBadge = document.getElementById('notes-count-badge');
+    function toggleHintDisplay() {
+      document.getElementById('hint-display-box').classList.toggle('hidden');
+    }
 
-      let filtered = notes.filter(note => {
-        const matchFilter = 
-          currentFilter === 'all' ? true :
-          currentFilter === 'pinned' ? !!note.pinned :
-          note.category === currentFilter;
+    function toggleForgotSection() {
+      document.getElementById('forgot-section').classList.toggle('hidden');
+    }
 
-        const matchCompleted = !hideCompleted || !note.completed;
+    function shakeAuthModal() {
+      const card = document.getElementById('auth-modal-card');
+      card.classList.remove('animate-shake');
+      void card.offsetWidth;
+      card.classList.add('animate-shake');
+    }
 
-        const q = searchQuery.trim().toLowerCase();
-        const matchSearch = !q || 
-          note.content.toLowerCase().includes(q) ||
-          note.sender.toLowerCase().includes(q) ||
-          note.recipient.toLowerCase().includes(q);
-
-        return matchFilter && matchCompleted && matchSearch;
-      });
-
-      // 排序邏輯：置頂重要優先 -> 未完成優先 -> 最新時間優先
-      filtered.sort((a, b) => {
-        if (a.pinned !== b.pinned) return b.pinned ? 1 : -1;
-        if (a.completed !== b.completed) return a.completed ? 1 : -1;
-        return b.createdAt - a.createdAt;
-      });
-
-      countBadge.textContent = `目前顯示 ${filtered.length} 張家人便條`;
-
-      if (filtered.length === 0) {
-        board.innerHTML = '';
-        emptyState.classList.remove('hidden');
+    async function confirmResetPassword() {
+      const val = document.getElementById('forgot-confirm-input').value.trim();
+      if (val !== 'RESET') {
+        showToast('請輸入大寫 RESET 以確認重設', 'error');
         return;
       }
+      const m = getMember(authTargetMemberId);
+      if (!m) return;
 
-      emptyState.classList.add('hidden');
+      const kept = [];
+      const photosToDelete = [];
+      for (const n of appData.notes) {
+        if ((n.isSecret || n.visibility === 'secret') && (n.authorId === m.id || n.recipientId === m.id)) {
+          if (Array.isArray(n.photoIds)) photosToDelete.push(...n.photoIds);
+          continue;
+        }
+        kept.push(n);
+      }
+      appData.notes = kept;
+      for (const pid of photosToDelete) await deletePhotoFromStore(pid);
 
-      board.innerHTML = filtered.map((note, idx) => {
-        const cat = CATEGORIES[note.category] || CATEGORIES.reminder;
-        const rot = note.rotation ?? 0;
-        const isDone = !!note.completed;
-        // 交錯使用 3D 圖釘與和紙膠帶裝飾，增加手作溫馨感
-        const useWashiTape = idx % 2 === 1 && !note.pinned;
+      m.passwordHash = null;
+      m.salt = '';
+      m.passwordHint = '';
+      if (appData.rememberedMemberId === m.id) appData.rememberedMemberId = null;
+      saveAppData();
+      closeAuthModal();
+      renderLoginGrid();
+      showToast(`已重設「${m.name}」的密碼，請重新點擊設定新密碼`);
+    }
 
-        return `
-          <article 
-            id="note-card-${note.id}"
-            style="transform: rotate(${rot}deg);"
-            class="sticky-note note-enter ${cat.bgClass} border-2 ${note.pinned ? 'border-rose-400 ring-2 ring-rose-300/70' : cat.borderClass} rounded-2xl p-5 pt-6 flex flex-col justify-between min-h-[255px] ${isDone ? 'opacity-75' : ''}"
-          >
-            <!-- 頂部圖釘或和紙膠帶裝飾 -->
-            ${useWashiTape 
-              ? `<div class="washi-tape"></div>` 
-              : `<div class="pushpin-3d ${note.pinned ? 'bg-rose-500' : cat.pinColor}"></div>`
-            }
+    /* =====================================================================
+       家人成員新增／編輯與管理 Modal
+       ===================================================================== */
+    function renderEmojiGrid(containerId, selected, onSelect) {
+      document.getElementById(containerId).innerHTML = FAMILY_EMOJIS.map((em) => `
+        <button
+          type="button"
+          onclick="${onSelect}('${em}')"
+          class="h-10 rounded-xl text-xl flex items-center justify-center border-2 transition cursor-pointer ${
+            em === selected ? 'bg-amber-100 border-terracotta scale-105' : 'bg-white border-stone-200 hover:bg-stone-50'
+          }"
+        >${em}</button>
+      `).join('');
+    }
 
-            <!-- 置頂重要金色／紅色徽章 -->
-            ${note.pinned ? `
-              <div class="absolute -top-3 -right-2 bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-black px-2.5 py-0.5 rounded-full shadow-md flex items-center gap-1 transform rotate-3">
-                <i class="fa-solid fa-thumbtack"></i>
-                <span>置頂重要</span>
-              </div>
-            ` : ''}
+    function selectMemberEmoji(em) {
+      memberSelectedEmoji = em;
+      renderEmojiGrid('member-emoji-grid', memberSelectedEmoji, 'selectMemberEmoji');
+    }
 
-            <!-- 已完成印章 -->
-            ${isDone ? `
-              <div class="completed-stamp absolute top-12 right-4 px-2.5 py-0.5 rounded-lg text-xs font-black tracking-widest pointer-events-none select-none shadow-2xs">
-                ✓ 已完成
-              </div>
-            ` : ''}
+    function selectProfileEmoji(em) {
+      profileSelectedEmoji = em;
+      renderEmojiGrid('profile-emoji-grid', profileSelectedEmoji, 'selectProfileEmoji');
+    }
 
-            <!-- 卡片上半部：分類標籤 + 操作按鈕 -->
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold ${cat.badgeBg}">
-                  <span>${cat.emoji}</span>
-                  <span>${cat.label}</span>
-                </span>
+    function openAddMemberModal() {
+      document.getElementById('member-edit-id').value = '';
+      document.getElementById('member-modal-title').textContent = '＋ 新增家人';
+      document.getElementById('member-form-submit').textContent = '新增成員';
+      document.getElementById('member-name-input').value = '';
+      document.getElementById('member-pw-input').value = '';
+      document.getElementById('member-hint-input').value = '';
+      document.getElementById('member-pw-section').classList.remove('hidden');
+      document.getElementById('member-form-error').classList.add('hidden');
+      memberSelectedEmoji = FAMILY_EMOJIS[0];
+      renderEmojiGrid('member-emoji-grid', memberSelectedEmoji, 'selectMemberEmoji');
+      const modal = document.getElementById('member-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('member-name-input').focus(), 60);
+    }
 
-                <div class="flex items-center gap-1">
-                  <button 
-                    onclick="togglePinNote('${note.id}')" 
-                    title="${note.pinned ? '取消置頂' : '設為置頂重要'}"
-                    class="w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer ${note.pinned ? 'text-rose-600 bg-rose-500/15' : 'text-stone-500 hover:bg-black/5'}"
-                  >
-                    <i class="fa-solid fa-thumbtack text-xs"></i>
-                  </button>
-                  <button 
-                    onclick="editNote('${note.id}')" 
-                    title="編輯留言"
-                    class="w-7 h-7 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-black/5 flex items-center justify-center transition cursor-pointer"
-                  >
-                    <i class="fa-solid fa-pen text-xs"></i>
-                  </button>
-                  <button 
-                    onclick="promptDeleteNote('${note.id}')" 
-                    title="撕下刪除"
-                    class="w-7 h-7 rounded-lg text-stone-500 hover:text-rose-600 hover:bg-rose-500/10 flex items-center justify-center transition cursor-pointer"
-                  >
-                    <i class="fa-solid fa-trash-can text-xs"></i>
-                  </button>
+    function openEditMemberModal(memberId) {
+      const m = getMember(memberId);
+      if (!m) return;
+      document.getElementById('member-edit-id').value = m.id;
+      document.getElementById('member-modal-title').textContent = '編輯家人資料';
+      document.getElementById('member-form-submit').textContent = '儲存變更';
+      document.getElementById('member-name-input').value = m.name;
+      document.getElementById('member-pw-section').classList.add('hidden');
+      document.getElementById('member-form-error').classList.add('hidden');
+      memberSelectedEmoji = m.avatar;
+      renderEmojiGrid('member-emoji-grid', memberSelectedEmoji, 'selectMemberEmoji');
+      const modal = document.getElementById('member-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMemberModal() {
+      const modal = document.getElementById('member-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openManageModal(tab = 'account') {
+      if (!currentUser) return;
+      document.getElementById('profile-name').value = currentUser.name;
+      profileSelectedEmoji = currentUser.avatar;
+      renderEmojiGrid('profile-emoji-grid', profileSelectedEmoji, 'selectProfileEmoji');
+      document.getElementById('cp-current').value = '';
+      document.getElementById('cp-new').value = '';
+      document.getElementById('cp-confirm').value = '';
+      document.getElementById('cp-hint').value = currentUser.passwordHint || '';
+      document.getElementById('cp-error').classList.add('hidden');
+
+      switchManageTab(tab);
+      const modal = document.getElementById('manage-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeManageModal() {
+      const modal = document.getElementById('manage-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchManageTab(tab) {
+      document.querySelectorAll('.manage-tab-btn').forEach((btn) => {
+        const active = btn.dataset.mtab === tab;
+        btn.className = active
+          ? 'manage-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-stone-800 text-white shadow-2xs'
+          : 'manage-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-white text-stone-600 border border-stone-200 hover:bg-stone-100';
+      });
+      document.getElementById('manage-panel-account').classList.toggle('hidden', tab !== 'account');
+      document.getElementById('manage-panel-members').classList.toggle('hidden', tab !== 'members');
+      document.getElementById('manage-panel-backup').classList.toggle('hidden', tab !== 'backup');
+      if (tab === 'members') renderManageMembersList();
+    }
+
+    function renderManageMembersList() {
+      const list = document.getElementById('manage-members-list');
+      list.innerHTML = appData.members
+        .map((m) => {
+          const isMe = currentUser && m.id === currentUser.id;
+          return `
+            <div class="flex items-center justify-between gap-3 bg-white border border-stone-200 rounded-2xl p-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-2xl shrink-0">${escapeHtml(m.avatar)}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-stone-800 truncate">
+                    ${escapeHtml(m.name)}
+                    ${isMe ? '<span class="ml-1 text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">我</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-stone-500">${m.passwordHash ? '🔒 已設定密碼' : '尚未設定密碼'}</div>
                 </div>
               </div>
-
-              <!-- 留言人 -> 給誰看 -->
-              <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-bold text-stone-700 mb-3 bg-white/60 px-3 py-1.5 rounded-xl border border-black/5">
-                <span class="text-stone-500 font-medium">留言人：</span>
-                <span class="text-stone-900">${escapeHtml(note.sender)}</span>
-                <i class="fa-solid fa-arrow-right text-[10px] text-stone-400 mx-0.5"></i>
-                <span class="text-stone-500 font-medium">給：</span>
-                <span class="text-amber-900">${escapeHtml(note.recipient)}</span>
-              </div>
-
-              <!-- 手寫風繁體中文留言內容 -->
-              <p class="font-hand text-[22px] sm:text-2xl leading-relaxed text-stone-800 break-words whitespace-pre-line mb-4 ${isDone ? 'line-through decoration-stone-500/70 decoration-2 text-stone-500' : ''}">
-                ${escapeHtml(note.content)}
-              </p>
-            </div>
-
-            <!-- 卡片下半部：時間 + 「收到！謝謝 ❤️」 + 「完成」按鈕 -->
-            <div class="pt-3 border-t border-black/10 flex items-center justify-between gap-2 mt-auto">
-              <span class="text-[11px] font-bold text-stone-500 flex items-center gap-1 shrink-0">
-                <i class="fa-regular fa-clock"></i>
-                ${formatRelativeTime(note.createdAt)}
-              </span>
-
-              <div class="flex items-center gap-1.5">
-                <!-- 已讀愛心互動按鈕 -->
-                <button 
-                  onclick="heartNote('${note.id}', this)" 
-                  title="點一下讓家人知道你已讀這則留言"
-                  class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer active:scale-90 ${
-                    note.hearts > 0 
-                      ? 'bg-rose-500/15 text-rose-700 hover:bg-rose-500/25 border border-rose-300/80' 
-                      : 'bg-white/75 text-stone-700 hover:bg-white border border-black/5'
-                  }"
-                >
-                  <i class="fa-solid fa-heart text-rose-500"></i>
-                  <span>收到！謝謝${note.hearts > 0 ? ` (${note.hearts})` : ''}</span>
-                </button>
-
-                <!-- 完成勾選按鈕 -->
-                <button 
-                  onclick="toggleCompleteNote('${note.id}')" 
-                  title="${isDone ? '標記為未完成' : '標記為已完成'}"
-                  class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer active:scale-90 ${
-                    isDone 
-                      ? 'bg-emerald-600 text-white shadow-2xs' 
-                      : 'bg-white/80 hover:bg-emerald-600 hover:text-white text-stone-700 border border-black/5'
-                  }"
-                >
-                  <i class="fa-solid fa-check"></i>
-                  <span>完成</span>
-                </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openEditMemberModal('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-stone-700 bg-stone-100 hover:bg-stone-200 cursor-pointer">編輯</button>
+                ${
+                  !isMe
+                    ? `<button type="button" onclick="confirmDeleteMember('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">刪除</button>`
+                    : ''
+                }
               </div>
             </div>
-          </article>
-        `;
-      }).join('');
+          `;
+        })
+        .join('');
     }
 
-    /**
-     * 便利貼互動動作：愛心已讀、完成、置頂
-     */
-    function heartNote(id, btnEl) {
-      const note = notes.find(n => n.id === id);
-      if (!note) return;
-      note.hearts = (note.hearts || 0) + 1;
-      saveNotes();
-      renderNotes();
-
-      if (btnEl) {
-        const rect = btnEl.getBoundingClientRect();
-        confetti({
-          particleCount: 14,
-          spread: 50,
-          startVelocity: 20,
-          scalar: 0.75,
-          colors: ['#f43f5e', '#fb7185', '#f59e0b'],
-          origin: {
-            x: (rect.left + rect.width / 2) / window.innerWidth,
-            y: (rect.top + rect.height / 2) / window.innerHeight
-          }
-        });
+    function confirmDeleteMember(memberId) {
+      if (appData.members.length <= 1) {
+        showToast('至少需保留一位家庭成員', 'error');
+        return;
       }
-      showToast('已送出「收到！謝謝 ❤️」給家人！', 'success');
-    }
-
-    function toggleCompleteNote(id) {
-      const note = notes.find(n => n.id === id);
-      if (!note) return;
-      note.completed = !note.completed;
-      saveNotes();
-      renderNotes();
-      if (note.completed) {
-        showToast('太棒了！已蓋上「已完成」印章 ✅', 'success');
-      }
-    }
-
-    function togglePinNote(id) {
-      const note = notes.find(n => n.id === id);
-      if (!note) return;
-      note.pinned = !note.pinned;
-      saveNotes();
-      renderCategoryFilters();
-      renderNotes();
-      showToast(note.pinned ? '已將此便條設為「置頂重要」📌' : '已取消置頂', 'info');
-    }
-
-    /**
-     * 設定彈出式 Modal UI
-     */
-    function setupModalUI() {
-      const catSelector = document.getElementById('modal-category-selector');
-      catSelector.innerHTML = Object.values(CATEGORIES).map(cat => `
-        <button 
-          type="button" 
-          data-modal-cat="${cat.id}"
-          onclick="selectModalCategory('${cat.id}')"
-          class="modal-cat-btn p-2.5 rounded-2xl border-2 text-left transition flex items-center gap-2 cursor-pointer ${cat.bgClass} ${cat.borderClass}"
-        >
-          <span class="text-lg">${cat.emoji}</span>
-          <span class="text-xs font-bold text-stone-800 leading-tight">${cat.label}</span>
-        </button>
-      `).join('');
-
-      document.getElementById('modal-sender-chips').innerHTML = SENDER_OPTIONS.map(name => `
-        <button type="button" onclick="document.getElementById('note-sender').value='${name}'" class="px-2 py-0.5 text-[11px] font-bold bg-stone-100 hover:bg-amber-100 text-stone-600 hover:text-amber-900 rounded-lg transition cursor-pointer">
-          ${name}
-        </button>
-      `).join('');
-
-      document.getElementById('modal-recipient-chips').innerHTML = RECIPIENT_OPTIONS.map(name => `
-        <button type="button" onclick="document.getElementById('note-recipient').value='${name}'" class="px-2 py-0.5 text-[11px] font-bold bg-stone-100 hover:bg-amber-100 text-stone-600 hover:text-amber-900 rounded-lg transition cursor-pointer">
-          ${name}
-        </button>
-      `).join('');
-    }
-
-    function selectModalCategory(catId) {
-      modalSelectedCategory = catId;
-      const cat = CATEGORIES[catId];
-      const textarea = document.getElementById('note-content');
-
-      Object.values(CATEGORIES).forEach(c => {
-        textarea.classList.remove(c.bgClass);
-      });
-      textarea.classList.add(cat.bgClass);
-
-      document.querySelectorAll('.modal-cat-btn').forEach(btn => {
-        if (btn.dataset.modalCat === catId) {
-          btn.classList.add('ring-2', 'ring-stone-800', 'scale-[1.02]', 'shadow-xs');
-        } else {
-          btn.classList.remove('ring-2', 'ring-stone-800', 'scale-[1.02]', 'shadow-xs');
+      const m = getMember(memberId);
+      if (!m) return;
+      openConfirmModal(
+        `刪除成員「${m.name}」？`,
+        '刪除後此成員將無法登入，既有公開留言會保留。',
+        () => {
+          appData.members = appData.members.filter((x) => x.id !== memberId);
+          saveAppData();
+          renderManageMembersList();
+          renderComposerRecipientChips();
+          renderBoard();
+          showToast(`已刪除成員「${m.name}」`);
         }
-      });
+      );
     }
 
-    function updateCharCounter() {
-      const len = document.getElementById('note-content').value.length;
-      document.getElementById('char-counter').textContent = `${len}/220`;
-    }
-
-    function openNoteModal(isEdit = false) {
-      const modal = document.getElementById('note-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      if (!isEdit) {
-        document.getElementById('note-form').reset();
-        document.getElementById('note-id').value = '';
-        document.getElementById('note-sender').value = '媽媽';
-        document.getElementById('note-recipient').value = '全家人';
-        document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-note-sticky text-amber-500"></i><span>撰寫家人便條紙</span>`;
-        document.getElementById('submit-btn-text').textContent = '貼上留言板';
-        selectModalCategory('reminder');
-        updateCharCounter();
-      }
-    }
-
-    function closeNoteModal() {
-      const modal = document.getElementById('note-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function editNote(id) {
-      const note = notes.find(n => n.id === id);
-      if (!note) return;
-
-      openNoteModal(true);
-      document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-pen text-amber-500"></i><span>編輯家人便條紙</span>`;
-      document.getElementById('submit-btn-text').textContent = '儲存修改';
-
-      document.getElementById('note-id').value = note.id;
-      document.getElementById('note-sender').value = note.sender;
-      document.getElementById('note-recipient').value = note.recipient;
-      document.getElementById('note-content').value = note.content;
-      document.getElementById('note-pinned').checked = !!note.pinned;
-      selectModalCategory(note.category);
-      updateCharCounter();
-    }
-
-    /**
-     * 刪除確認彈窗控制
-     */
-    function promptDeleteNote(id) {
-      noteIdToDelete = id;
-      const modal = document.getElementById('delete-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeDeleteModal() {
-      noteIdToDelete = null;
-      const modal = document.getElementById('delete-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    /**
-     * 綁定所有事件監聽器
-     */
-    function bindEvents() {
-      // 1. 頂部直接留言表單送出
-      document.getElementById('inline-note-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const sender = document.getElementById('inline-sender').value.trim() || '家人';
-        const recipient = document.getElementById('inline-recipient').value.trim() || '全家人';
-        const content = document.getElementById('inline-content').value.trim();
-        const pinned = document.getElementById('inline-pinned').checked;
-
-        if (!content) return;
-
-        const randomRot = Number(((Math.random() * 3) - 1.5).toFixed(2));
-        const newNote = {
-          id: 'memo-' + Date.now(),
-          category: inlineSelectedCategory,
-          sender,
-          recipient,
-          content,
-          pinned,
-          completed: false,
-          hearts: 0,
-          rotation: randomRot,
-          createdAt: Date.now()
+    /* 安全備份匯出／智慧合併匯入 */
+    async function exportBackupJson() {
+      if (!currentUser) return;
+      try {
+        const visibleNotes = getVisibleNotes();
+        const photos = {};
+        for (const n of visibleNotes) {
+          if (Array.isArray(n.photoIds)) {
+            for (const pid of n.photoIds) {
+              const dataUrl = await getPhotoFromStore(pid);
+              if (dataUrl) photos[pid] = dataUrl;
+            }
+          }
+        }
+        const payload = {
+          version: 4,
+          scope: 'visible_only',
+          exportedBy: currentUser.id,
+          exportedAt: new Date().toISOString(),
+          data: { members: appData.members, notes: visibleNotes },
+          photos,
         };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `family-memo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`已匯出 ${visibleNotes.length} 則可見留言備份！`);
+      } catch (e) {
+        showToast('匯出備份失敗', 'error');
+      }
+    }
 
-        notes.unshift(newNote);
-        saveNotes();
-        renderCategoryFilters();
-        renderNotes();
-
-        document.getElementById('inline-content').value = '';
-        document.getElementById('inline-pinned').checked = false;
-        showToast('已成功將便條貼上家人留言板！📌', 'success');
-      });
-
-      // 2. Modal 新增／編輯表單送出
-      document.getElementById('note-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = document.getElementById('note-id').value;
-        const sender = document.getElementById('note-sender').value.trim() || '家人';
-        const recipient = document.getElementById('note-recipient').value.trim() || '全家人';
-        const content = document.getElementById('note-content').value.trim();
-        const pinned = document.getElementById('note-pinned').checked;
-
-        if (!content) return;
-
-        if (id) {
-          const idx = notes.findIndex(n => n.id === id);
-          if (idx !== -1) {
-            notes[idx] = {
-              ...notes[idx],
-              category: modalSelectedCategory,
-              sender,
-              recipient,
-              content,
-              pinned
-            };
-            showToast('已更新便條內容！', 'success');
+    async function handleImportBackupFile(file) {
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || !parsed.data || !Array.isArray(parsed.data.members) || !Array.isArray(parsed.data.notes)) {
+          showToast('備份檔案格式不正確', 'error');
+          return;
+        }
+        openConfirmModal(
+          '確定匯入並合併備份？',
+          '會智慧合併成員與留言資料，並完整保留其他家人的隱藏私密紙條。',
+          async () => {
+            const memberIds = new Set(appData.members.map((m) => m.id));
+            for (const m of parsed.data.members) {
+              if (!memberIds.has(m.id)) appData.members.push(m);
+            }
+            const noteMap = new Map(appData.notes.map((n) => [n.id, n]));
+            for (const incoming of parsed.data.notes) {
+              if (!noteMap.has(incoming.id)) {
+                appData.notes.push(incoming);
+              }
+            }
+            if (parsed.photos && typeof parsed.photos === 'object') {
+              for (const [pid, dataUrl] of Object.entries(parsed.photos)) {
+                await savePhotoToStore(pid, dataUrl);
+              }
+            }
+            saveAppData();
+            closeManageModal();
+            renderComposerRecipientChips();
+            renderBoard();
+            showToast('備份已安全合併完成！');
           }
-        } else {
-          const randomRot = Number(((Math.random() * 3) - 1.5).toFixed(2));
-          notes.unshift({
-            id: 'memo-' + Date.now(),
-            category: modalSelectedCategory,
-            sender,
-            recipient,
-            content,
-            pinned,
-            completed: false,
-            hearts: 0,
-            rotation: randomRot,
-            createdAt: Date.now()
-          });
-          showToast('已貼上新的家人便條！📌', 'success');
+        );
+      } catch (e) {
+        showToast('讀取備份檔案失敗', 'error');
+      }
+    }
+
+    /* =====================================================================
+       撰寫區 UI
+       ===================================================================== */
+    function toggleComposerCollapse() {
+      composerCollapsed = !composerCollapsed;
+      document.getElementById('memo-form').classList.toggle('hidden', composerCollapsed);
+      document.getElementById('composer-toggle-btn').textContent = composerCollapsed ? '展開撰寫區 ▼' : '收合撰寫區 ▲';
+    }
+
+    function renderComposerTypeButtons() {
+      document.getElementById('composer-type-buttons').innerHTML = Object.values(NOTE_TYPES)
+        .map((t) => {
+          const active = composerType === t.id;
+          return `
+            <button
+              type="button"
+              role="radio"
+              aria-checked="${active}"
+              onclick="selectComposerType('${t.id}')"
+              style="background-color:${t.bg}; border-color:${active ? t.accent : t.border};"
+              class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 border-2 text-stone-800 cursor-pointer ${
+                active ? 'shadow-xs scale-[1.02]' : 'opacity-80 hover:opacity-100'
+              }"
+            ><span>${t.icon}</span><span>${t.label}</span></button>
+          `;
+        })
+        .join('');
+    }
+
+    function selectComposerType(typeId) {
+      if (!NOTE_TYPES[typeId]) return;
+      composerType = typeId;
+      renderComposerTypeButtons();
+      applyComposerTheme();
+    }
+
+    function applyComposerTheme() {
+      const t = NOTE_TYPES[composerType];
+      document.getElementById('composer-card').style.borderColor = t.border;
+      const ta = document.getElementById('input-content');
+      ta.style.backgroundColor = t.bg;
+      ta.style.borderColor = t.border;
+    }
+
+    function selectComposerDecor(decor) {
+      composerDecor = decor === 'tape' ? 'tape' : 'pin';
+      document.querySelectorAll('.composer-decor-btn').forEach((btn) => {
+        const active = btn.dataset.decor === composerDecor;
+        btn.className = active
+          ? 'composer-decor-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer bg-white text-stone-800 shadow-2xs'
+          : 'composer-decor-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer text-stone-600 hover:text-stone-900';
+      });
+    }
+
+    function setComposerVisibility(vis) {
+      composerVisibility = vis === 'secret' ? 'secret' : 'public';
+      const pubBtn = document.getElementById('vis-public-btn');
+      const secBtn = document.getElementById('vis-secret-btn');
+      const label = document.getElementById('recipient-label');
+
+      if (composerVisibility === 'public') {
+        pubBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-2xs';
+        secBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-stone-600 hover:text-stone-900';
+        label.textContent = '給誰（選填，預設全家人）：';
+      } else {
+        pubBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-stone-600 hover:text-stone-900';
+        secBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-rose-600 text-white shadow-2xs';
+        label.textContent = '選擇收件人（必填，僅您與對方可見）：';
+        if (composerRecipientId === currentUser?.id) composerRecipientId = null;
+      }
+      document.getElementById('secret-recipient-error').classList.add('hidden');
+      renderComposerRecipientChips();
+    }
+
+    function renderComposerRecipientChips() {
+      const container = document.getElementById('composer-recipient-chips');
+      const chips = [];
+      if (composerVisibility === 'public') {
+        chips.push(`
+          <button
+            type="button"
+            onclick="selectComposerRecipient(null)"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+              composerRecipientId === null ? 'bg-stone-800 text-white border-stone-800' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
+            }"
+          >全家人</button>
+        `);
+      }
+      appData.members.forEach((m) => {
+        if (composerVisibility === 'secret' && currentUser && m.id === currentUser.id) return;
+        const selected = composerRecipientId === m.id;
+        chips.push(`
+          <button
+            type="button"
+            onclick="selectComposerRecipient('${m.id}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1 ${
+              selected
+                ? composerVisibility === 'secret'
+                  ? 'bg-rose-600 text-white border-rose-600'
+                  : 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
+            }"
+          ><span>${escapeHtml(m.avatar)}</span><span>${escapeHtml(m.name)}</span></button>
+        `);
+      });
+      container.innerHTML = chips.join('');
+    }
+
+    function selectComposerRecipient(id) {
+      composerRecipientId = id;
+      document.getElementById('secret-recipient-error').classList.add('hidden');
+      renderComposerRecipientChips();
+    }
+
+    async function handleAddComposerPhotos(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type && f.type.startsWith('image/'));
+      if (files.length === 0) return;
+      const remaining = MAX_PHOTOS_PER_NOTE - composerPendingPhotos.length;
+      if (remaining <= 0) {
+        showToast(`每則留言最多 ${MAX_PHOTOS_PER_NOTE} 張照片`, 'error');
+        return;
+      }
+      for (const file of files.slice(0, remaining)) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          composerPendingPhotos.push({ id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), dataUrl });
+        } catch (err) {
+          showToast(err.message || '圖片處理失敗', 'error');
         }
+      }
+      renderComposerPhotoPreviews();
+    }
 
-        saveNotes();
-        renderCategoryFilters();
-        renderNotes();
-        closeNoteModal();
-      });
+    function removeComposerPhoto(photoId) {
+      composerPendingPhotos = composerPendingPhotos.filter((p) => p.id !== photoId);
+      renderComposerPhotoPreviews();
+    }
 
-      // 3. 字數計算
-      document.getElementById('note-content').addEventListener('input', updateCharCounter);
+    function renderComposerPhotoPreviews() {
+      document.getElementById('composer-photo-count').textContent = `(${composerPendingPhotos.length}/${MAX_PHOTOS_PER_NOTE})`;
+      document.getElementById('composer-photo-previews').innerHTML = composerPendingPhotos
+        .map((p) => `
+          <div class="relative polaroid-frame w-24">
+            <img src="${p.dataUrl}" alt="待上傳照片" class="w-full h-20 object-cover rounded-md" />
+            <button type="button" onclick="removeComposerPhoto('${p.id}')" aria-label="移除照片" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-stone-800 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer">✕</button>
+          </div>
+        `).join('');
+    }
 
-      // 4. 即時搜尋過濾
-      const searchInput = document.getElementById('search-input');
-      const clearBtn = document.getElementById('clear-search-btn');
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        clearBtn.classList.toggle('hidden', searchQuery.length === 0);
-        renderNotes();
-      });
+    /* =====================================================================
+       篩選與統計（100% 僅統計通過 canViewNote 的留言）
+       ===================================================================== */
+    function renderFilterBars() {
+      const visible = getVisibleNotes();
+      const unreadCount = visible.filter(
+        (n) => n.authorId !== currentUser.id && !(Array.isArray(n.readBy) && n.readBy.includes(currentUser.id))
+      ).length;
 
-      // 5. 隱藏已完成切換
-      document.getElementById('hide-completed-toggle').addEventListener('change', (e) => {
-        hideCompleted = e.target.checked;
-        renderNotes();
-      });
+      const unreadBanner = document.getElementById('unread-banner');
+      if (unreadCount > 0) {
+        unreadBanner.classList.remove('hidden');
+        document.getElementById('unread-banner-text').textContent = `您有 ${unreadCount} 則尚未已讀的留言`;
+      } else {
+        unreadBanner.classList.add('hidden');
+      }
 
-      // 6. 確認刪除按鈕
-      document.getElementById('confirm-delete-btn').addEventListener('click', () => {
-        if (noteIdToDelete) {
-          notes = notes.filter(n => n.id !== noteIdToDelete);
-          saveNotes();
-          renderCategoryFilters();
-          renderNotes();
-          showToast('已將便條從留言板撕下。', 'info');
-          closeDeleteModal();
-        }
-      });
+      const dueSoonCount = visible.filter((n) => {
+        if (n.completed || !n.reminder) return false;
+        const st = getReminderStatus(n.reminder);
+        return st && (st.status === 'overdue' || st.status === 'soon');
+      }).length;
 
-      // 7. 點擊遮罩關閉 Modal
-      document.getElementById('note-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'note-modal') closeNoteModal();
+      const reminderBanner = document.getElementById('reminder-banner');
+      if (dueSoonCount > 0) {
+        reminderBanner.classList.remove('hidden');
+        document.getElementById('reminder-banner-text').textContent = `⏰ 有 ${dueSoonCount} 則提醒已到期或即將到期`;
+      } else {
+        reminderBanner.classList.add('hidden');
+      }
+
+      const tabs = [
+        { id: 'all', label: '全部', count: visible.length },
+        { id: 'public', label: '公開', count: visible.filter((n) => !n.isSecret && n.visibility !== 'secret').length },
+        { id: 'secret_all', label: '我的私密', count: visible.filter((n) => n.isSecret || n.visibility === 'secret').length },
+        { id: 'secret_in', label: '給我的私密', count: visible.filter((n) => (n.isSecret || n.visibility === 'secret') && n.recipientId === currentUser.id).length },
+        { id: 'secret_out', label: '我發出的私密', count: visible.filter((n) => (n.isSecret || n.visibility === 'secret') && n.authorId === currentUser.id).length },
+        { id: 'unread', label: '未讀', count: unreadCount },
+        { id: 'completed', label: '已完成', count: visible.filter((n) => n.completed).length },
+      ];
+
+      document.getElementById('filter-tab-bar').innerHTML = tabs
+        .map((tab) => {
+          const active = activeTab === tab.id;
+          return `
+            <button
+              type="button"
+              onclick="setActiveTab('${tab.id}')"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 border ${
+                active ? 'bg-stone-800 text-white border-stone-800 shadow-2xs' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'
+              }"
+            >
+              <span>${tab.label}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-600'}">${tab.count}</span>
+            </button>
+          `;
+        }).join('');
+
+      let catHtml = `
+        <button
+          type="button"
+          onclick="setCategoryFilter('all')"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border cursor-pointer transition ${
+            activeCategory === 'all' ? 'bg-terracotta text-white border-terracotta' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'
+          }"
+        >全部類型 (${visible.length})</button>
+      `;
+      Object.values(NOTE_TYPES).forEach((t) => {
+        const active = activeCategory === t.id;
+        const cCount = visible.filter((n) => n.type === t.id).length;
+        catHtml += `
+          <button
+            type="button"
+            onclick="setCategoryFilter('${t.id}')"
+            style="${active ? `background-color:${t.bg}; border-color:${t.accent};` : ''}"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border cursor-pointer transition flex items-center gap-1 ${
+              active ? 'text-stone-900 shadow-2xs' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'
+            }"
+          ><span>${t.icon}</span><span>${t.label}</span><span class="opacity-65">(${cCount})</span></button>
+        `;
       });
-      document.getElementById('delete-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'delete-modal') closeDeleteModal();
-      });
+      document.getElementById('filter-category-bar').innerHTML = catHtml;
+    }
+
+    function setActiveTab(tab) {
+      activeTab = tab;
+      renderBoard();
+    }
+
+    function setCategoryFilter(cat) {
+      activeCategory = cat;
+      renderBoard();
+    }
+
+    function setSortMode(mode) {
+      sortMode = mode;
+      document.getElementById('sort-select').value = mode;
+      renderBoard();
     }
 
     function clearSearch() {
       searchQuery = '';
       document.getElementById('search-input').value = '';
       document.getElementById('clear-search-btn').classList.add('hidden');
-      renderNotes();
+      renderBoard();
     }
 
-    /**
-     * 顯示底部提示 Toast
-     */
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const bg = type === 'success' ? 'bg-stone-800 text-white' : 'bg-amber-800 text-white';
+    function resetFilters() {
+      activeTab = 'all';
+      activeCategory = 'all';
+      setSortMode('newest');
+      clearSearch();
+    }
 
-      toast.className = `${bg} px-4 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2.5 transform transition-all duration-300 translate-y-4 opacity-0`;
-      toast.innerHTML = `
-        <i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-info text-amber-300'}"></i>
-        <span>${message}</span>
-      `;
+    /* =====================================================================
+       看板渲染（無任何上鎖佔位卡片；未授權私密紙條 100% 不存在於 DOM）
+       ===================================================================== */
+    function renderBoard() {
+      if (!currentUser) return;
+      renderFilterBars();
 
-      container.appendChild(toast);
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-4', 'opacity-0');
+      const pinnedSection = document.getElementById('pinned-section');
+      const pinnedGrid = document.getElementById('pinned-grid');
+      const pinnedBadge = document.getElementById('pinned-count-badge');
+      const grid = document.getElementById('notes-grid');
+      const emptyNoNotes = document.getElementById('empty-state-no-notes');
+      const emptyNoMatch = document.getElementById('empty-state-no-match');
+
+      const visible = getVisibleNotes();
+      if (visible.length === 0) {
+        pinnedSection.classList.add('hidden');
+        pinnedGrid.innerHTML = '';
+        grid.innerHTML = '';
+        emptyNoNotes.classList.remove('hidden');
+        emptyNoMatch.classList.add('hidden');
+        return;
+      }
+      emptyNoNotes.classList.add('hidden');
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = visible.filter((note) => {
+        const secret = !!(note.isSecret || note.visibility === 'secret');
+        if (activeTab === 'public' && secret) return false;
+        if (activeTab === 'secret_all' && !secret) return false;
+        if (activeTab === 'secret_in' && !(secret && note.recipientId === currentUser.id)) return false;
+        if (activeTab === 'secret_out' && !(secret && note.authorId === currentUser.id)) return false;
+        if (activeTab === 'unread' && (note.authorId === currentUser.id || (Array.isArray(note.readBy) && note.readBy.includes(currentUser.id)))) return false;
+        if (activeTab === 'completed' && !note.completed) return false;
+        if (activeCategory !== 'all' && note.type !== activeCategory) return false;
+
+        if (q) {
+          const author = getMember(note.authorId);
+          const rec = note.recipientId ? getMember(note.recipientId) : null;
+          const catLabel = NOTE_TYPES[note.type]?.label || '';
+          const hay = `${note.content || ''} ${catLabel} ${author?.name || ''} ${rec?.name || '全家人'}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
 
-      setTimeout(() => {
-        toast.classList.add('translate-y-4', 'opacity-0');
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
+      if (filtered.length === 0) {
+        pinnedSection.classList.add('hidden');
+        pinnedGrid.innerHTML = '';
+        grid.innerHTML = '';
+        emptyNoMatch.classList.remove('hidden');
+        return;
+      }
+      emptyNoMatch.classList.add('hidden');
+
+      filtered.sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        if (sortMode === 'oldest') return a.createdAt - b.createdAt;
+        if (sortMode === 'reminder') {
+          const ra = a.reminder ? new Date(a.reminder).getTime() : Infinity;
+          const rb = b.reminder ? new Date(b.reminder).getTime() : Infinity;
+          if (ra !== rb) return ra - rb;
+        }
+        return b.createdAt - a.createdAt;
+      });
+
+      const pinnedNotes = filtered.filter((n) => n.pinned);
+      const regularNotes = filtered.filter((n) => !n.pinned);
+
+      if (pinnedNotes.length > 0) {
+        pinnedSection.classList.remove('hidden');
+        pinnedBadge.textContent = pinnedNotes.length;
+        pinnedGrid.innerHTML = pinnedNotes.map((n) => renderNoteCard(n)).join('');
+      } else {
+        pinnedSection.classList.add('hidden');
+        pinnedGrid.innerHTML = '';
+      }
+
+      grid.innerHTML = regularNotes.map((n) => renderNoteCard(n)).join('');
+
+      filtered.forEach((n) => {
+        if (Array.isArray(n.photoIds) && n.photoIds.length > 0) {
+          loadNotePhotosIntoDOM(n.id, n.photoIds);
+        }
+      });
     }
 
-    /**
-     * HTML 安全跳脫防 XSS
-     */
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
+    function renderNoteCard(note) {
+      if (!canViewNote(note, currentUser)) return '';
+      const type = NOTE_TYPES[note.type] || NOTE_TYPES.reminder;
+      const isDone = !!note.completed;
+      const isAuthor = note.authorId === currentUser.id;
+      const isSecret = !!(note.isSecret || note.visibility === 'secret');
+      const author = getMember(note.authorId) || { name: '已移除成員', avatar: '👤' };
+      const rec = note.recipientId ? getMember(note.recipientId) : null;
+      const recipientLabel = rec ? `${escapeHtml(rec.avatar)} ${escapeHtml(rec.name)}` : '全家人';
+
+      const readBy = Array.isArray(note.readBy) ? note.readBy : [];
+      const hasRead = readBy.includes(currentUser.id);
+      const readNames = readBy.map((id) => getMember(id)?.name).filter(Boolean);
+      const reminder = getReminderStatus(note.reminder);
+      const photos = Array.isArray(note.photoIds) ? note.photoIds : [];
+
+      const decorHtml =
+        note.decor === 'tape'
+          ? `<div class="decor-tape"></div>`
+          : `<div class="decor-pin" style="background-color: ${note.pinned ? '#DC2626' : type.accent};"></div>`;
+
+      const photoGridClass = photos.length === 1 ? 'grid-cols-1' : 'grid-cols-2';
+      const photoPlaceholderHtml =
+        photos.length > 0
+          ? `<div id="note-photos-${note.id}" class="grid ${photoGridClass} gap-2 mb-3">
+              ${photos.map((pid) => `<div class="polaroid-frame h-28 flex items-center justify-center bg-stone-100 text-xs text-stone-400" data-slot="${pid}">載入中...</div>`).join('')}
+            </div>`
+          : '';
+
+      return `
+        <article
+          style="background-color: ${type.bg}; border-color: ${isSecret ? '#E11D48' : note.pinned ? '#D97706' : type.border}; transform: rotate(${note.rotation || 0}deg);"
+          class="memo-card memo-enter rounded-2xl border-2 p-5 pt-6 flex flex-col justify-between min-h-[245px] ${isDone ? 'opacity-65' : ''}"
+        >
+          ${decorHtml}
+          ${note.pinned ? `<span class="absolute -top-2.5 -right-2 bg-rose-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-xs">置頂</span>` : ''}
+
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-white/60 text-stone-800 border border-black/10">
+                  <span>${type.icon}</span><span>${type.label}</span>
+                </span>
+                ${isSecret ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white shadow-2xs">🔒 私密</span>` : ''}
+              </div>
+
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" onclick="togglePin('${note.id}')" title="${note.pinned ? '取消置頂' : '置頂'}" class="w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer transition ${note.pinned ? 'bg-rose-600/15 text-rose-700' : 'text-stone-600 hover:bg-black/5'}">
+                  <svg class="w-3.5 h-3.5" fill="${note.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 17v5M9 3h6l-1 7 3 3H7l3-3-1-7z" /></svg>
+                </button>
+                ${
+                  isAuthor
+                    ? `
+                  <button type="button" onclick="openEditModal('${note.id}')" title="編輯" class="w-7 h-7 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-black/5 flex items-center justify-center cursor-pointer transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M4 20h4l10.5-10.5a2.121 2.121 0 10-3-3L5 17v3z" /></svg>
+                  </button>
+                  <button type="button" onclick="promptDeleteNote('${note.id}')" title="刪除" class="w-7 h-7 rounded-lg text-stone-600 hover:text-rose-700 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16" /></svg>
+                  </button>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <div class="text-xs font-medium text-stone-700 bg-white/45 rounded-xl px-2.5 py-1.5 mb-3 space-y-0.5">
+              <div>來自：<strong class="text-stone-900">${escapeHtml(author.avatar)} ${escapeHtml(author.name)}</strong></div>
+              <div>給：<strong class="text-stone-900">${recipientLabel}</strong></div>
+            </div>
+
+            ${photoPlaceholderHtml}
+
+            ${
+              note.content
+                ? `<p class="font-hand text-[20px] sm:text-[21px] leading-relaxed text-stone-800 whitespace-pre-wrap break-words mb-3 ${
+                    isDone ? 'line-through decoration-stone-600/70 decoration-2 text-stone-600' : ''
+                  }">${escapeHtml(note.content)}</p>`
+                : ''
+            }
+
+            ${
+              reminder
+                ? `<div class="mb-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                    reminder.status === 'overdue' && !isDone
+                      ? 'bg-rose-100 text-rose-800 border border-rose-300'
+                      : reminder.status === 'soon' && !isDone
+                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                        : 'bg-white/60 text-stone-700 border border-black/10'
+                  }">⏰ ${reminder.label}${reminder.badge && !isDone ? `（${reminder.badge}）` : ''}</div>`
+                : ''
+            }
+          </div>
+
+          <div class="pt-2.5 border-t border-black/10 mt-auto space-y-1.5">
+            ${readNames.length > 0 ? `<div class="text-[10px] text-stone-600 truncate">❤️ 已讀：${escapeHtml(readNames.join('、'))}</div>` : ''}
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-stone-600 font-medium">${formatTimestamp(note.createdAt)}</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleReadHeart('${note.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1 ${hasRead ? 'bg-rose-100 text-rose-700 border-rose-300' : 'bg-white/75 hover:bg-white text-stone-800 border-black/10'}">
+                  <span id="heart-icon-${note.id}" class="inline-block">${hasRead ? '❤️' : '🤍'}</span>
+                  <span>${readBy.length > 0 ? readBy.length : '已讀'}</span>
+                </button>
+                <button type="button" onclick="toggleComplete('${note.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${isDone ? 'bg-emerald-700 text-white' : 'bg-white/75 hover:bg-emerald-700 hover:text-white text-stone-800 border border-black/10'}">
+                  ${isDone ? '✓ 復原' : '已完成'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    async function loadNotePhotosIntoDOM(noteId, photoIds) {
+      const container = document.getElementById(`note-photos-${noteId}`);
+      if (!container) return;
+      const resolved = [];
+      for (const pid of photoIds) {
+        const dataUrl = await getPhotoFromStore(pid);
+        if (dataUrl) resolved.push(dataUrl);
+      }
+      if (!document.getElementById(`note-photos-${noteId}`)) return;
+      container.innerHTML = resolved
+        .map((url, i) => `
+          <button type="button" onclick="openLightboxForNote('${noteId}', ${i})" class="polaroid-frame overflow-hidden cursor-pointer block w-full">
+            <img src="${url}" alt="留言照片" class="w-full ${resolved.length === 1 ? 'max-h-56 object-cover' : 'h-24 object-cover'} rounded-md" />
+          </button>
+        `).join('');
+    }
+
+    /* =====================================================================
+       互動操作（置頂、完成、已讀、刪除與復原）
+       ===================================================================== */
+    function togglePin(noteId) {
+      const n = appData.notes.find((x) => x.id === noteId);
+      if (!n || !canViewNote(n, currentUser)) return;
+      n.pinned = !n.pinned;
+      saveAppData();
+      renderBoard();
+      showToast(n.pinned ? '已置頂' : '已取消置頂');
+    }
+
+    function toggleComplete(noteId) {
+      const n = appData.notes.find((x) => x.id === noteId);
+      if (!n || !canViewNote(n, currentUser)) return;
+      n.completed = !n.completed;
+      saveAppData();
+      renderBoard();
+      showToast(n.completed ? '已標記為完成' : '已復原為未完成');
+    }
+
+    function toggleReadHeart(noteId) {
+      const n = appData.notes.find((x) => x.id === noteId);
+      if (!n || !canViewNote(n, currentUser)) return;
+      if (!Array.isArray(n.readBy)) n.readBy = [];
+      const idx = n.readBy.indexOf(currentUser.id);
+      if (idx >= 0) n.readBy.splice(idx, 1);
+      else n.readBy.push(currentUser.id);
+      saveAppData();
+      renderBoard();
+      requestAnimationFrame(() => {
+        const icon = document.getElementById(`heart-icon-${noteId}`);
+        if (icon) {
+          icon.classList.remove('heart-pop');
+          void icon.offsetWidth;
+          icon.classList.add('heart-pop');
+        }
+      });
+    }
+
+    function promptDeleteNote(noteId) {
+      openConfirmModal('確定刪除這張便利貼？', '刪除後可在提示訊息中點擊「復原」。', () => executeDeleteNote(noteId));
+    }
+
+    async function executeDeleteNote(noteId) {
+      const idx = appData.notes.findIndex((x) => x.id === noteId);
+      if (idx < 0) return;
+      const removed = appData.notes.splice(idx, 1)[0];
+
+      const photoBackup = [];
+      if (Array.isArray(removed.photoIds)) {
+        for (const pid of removed.photoIds) {
+          const dataUrl = await getPhotoFromStore(pid);
+          if (dataUrl) photoBackup.push({ id: pid, dataUrl });
+        }
+      }
+
+      if (pendingDeleteUndo && pendingDeleteUndo.timer) {
+        clearTimeout(pendingDeleteUndo.timer);
+        pendingDeleteUndo.photoBackup.forEach((p) => deletePhotoFromStore(p.id));
+      }
+
+      saveAppData();
+      renderBoard();
+
+      const timer = setTimeout(() => {
+        photoBackup.forEach((p) => deletePhotoFromStore(p.id));
+        pendingDeleteUndo = null;
+      }, 6000);
+
+      pendingDeleteUndo = { note: removed, index: idx, photoBackup, timer };
+
+      showToast('已刪除便利貼', 'info', {
+        undoLabel: '復原',
+        duration: 6000,
+        onUndo: async () => {
+          if (!pendingDeleteUndo) return;
+          clearTimeout(pendingDeleteUndo.timer);
+          const { note, index: i, photoBackup: pb } = pendingDeleteUndo;
+          pendingDeleteUndo = null;
+          for (const p of pb) await savePhotoToStore(p.id, p.dataUrl);
+          appData.notes.splice(Math.min(i, appData.notes.length), 0, note);
+          saveAppData();
+          renderBoard();
+          showToast('已復原便利貼');
+        },
+      });
+    }
+
+    /* =====================================================================
+       編輯便利貼 Modal
+       ===================================================================== */
+    async function openEditModal(noteId) {
+      const n = appData.notes.find((x) => x.id === noteId);
+      if (!n || !currentUser || n.authorId !== currentUser.id) return;
+
+      document.getElementById('edit-id').value = n.id;
+      document.getElementById('edit-content').value = n.content || '';
+      document.getElementById('edit-reminder').value = n.reminder || '';
+      document.getElementById('edit-pinned').checked = !!n.pinned;
+      document.getElementById('edit-error').classList.add('hidden');
+      document.getElementById('edit-secret-error').classList.add('hidden');
+
+      editType = NOTE_TYPES[n.type] ? n.type : 'reminder';
+      editDecor = n.decor === 'tape' ? 'tape' : 'pin';
+      editVisibility = n.isSecret || n.visibility === 'secret' ? 'secret' : 'public';
+      editRecipientId = n.recipientId || null;
+      editPhotos = [];
+
+      if (Array.isArray(n.photoIds)) {
+        for (const pid of n.photoIds) {
+          const dataUrl = await getPhotoFromStore(pid);
+          if (dataUrl) editPhotos.push({ id: pid, dataUrl, isExisting: true });
+        }
+      }
+
+      renderEditTypeButtons();
+      applyEditTheme();
+      selectEditDecor(editDecor);
+      setEditVisibility(editVisibility);
+      renderEditPhotoPreviews();
+
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderEditTypeButtons() {
+      document.getElementById('edit-type-buttons').innerHTML = Object.values(NOTE_TYPES)
+        .map((t) => `
+          <button type="button" onclick="selectEditType('${t.id}')" style="background-color:${t.bg}; border-color:${editType === t.id ? t.accent : t.border};" class="px-3 py-1.5 rounded-xl text-xs font-bold border-2 cursor-pointer ${editType === t.id ? 'scale-105 shadow-2xs' : 'opacity-75'}">${t.icon} ${t.label}</button>
+        `).join('');
+    }
+
+    function selectEditType(id) {
+      editType = id;
+      renderEditTypeButtons();
+      applyEditTheme();
+    }
+
+    function applyEditTheme() {
+      const t = NOTE_TYPES[editType];
+      const ta = document.getElementById('edit-content');
+      ta.style.backgroundColor = t.bg;
+      ta.style.borderColor = t.border;
+    }
+
+    function selectEditDecor(decor) {
+      editDecor = decor === 'tape' ? 'tape' : 'pin';
+      document.querySelectorAll('.edit-decor-btn').forEach((b) => {
+        b.className = b.dataset.edecor === editDecor
+          ? 'edit-decor-btn px-3 py-1 rounded-xl text-xs font-bold cursor-pointer bg-white shadow-2xs text-stone-800'
+          : 'edit-decor-btn px-3 py-1 rounded-xl text-xs font-bold cursor-pointer text-stone-600';
+      });
+    }
+
+    function setEditVisibility(vis) {
+      editVisibility = vis === 'secret' ? 'secret' : 'public';
+      document.getElementById('edit-vis-public').className =
+        editVisibility === 'public'
+          ? 'px-3 py-1 rounded-xl text-xs font-bold cursor-pointer bg-emerald-600 text-white shadow-2xs'
+          : 'px-3 py-1 rounded-xl text-xs font-bold cursor-pointer text-stone-600';
+      document.getElementById('edit-vis-secret').className =
+        editVisibility === 'secret'
+          ? 'px-3 py-1 rounded-xl text-xs font-bold cursor-pointer bg-rose-600 text-white shadow-2xs'
+          : 'px-3 py-1 rounded-xl text-xs font-bold cursor-pointer text-stone-600';
+      if (editVisibility === 'secret' && editRecipientId === currentUser?.id) editRecipientId = null;
+      renderEditRecipientChips();
+    }
+
+    function renderEditRecipientChips() {
+      const chips = [];
+      if (editVisibility === 'public') {
+        chips.push(`<button type="button" onclick="selectEditRecipient(null)" class="px-2.5 py-1 rounded-xl text-xs font-bold border cursor-pointer ${editRecipientId === null ? 'bg-stone-800 text-white border-stone-800' : 'bg-white text-stone-700 border-stone-300'}">全家人</button>`);
+      }
+      appData.members.forEach((m) => {
+        if (editVisibility === 'secret' && currentUser && m.id === currentUser.id) return;
+        const active = editRecipientId === m.id;
+        chips.push(`<button type="button" onclick="selectEditRecipient('${m.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold border cursor-pointer ${active ? (editVisibility === 'secret' ? 'bg-rose-600 text-white border-rose-600' : 'bg-emerald-600 text-white border-emerald-600') : 'bg-white text-stone-700 border-stone-300'}">${escapeHtml(m.avatar)} ${escapeHtml(m.name)}</button>`);
+      });
+      document.getElementById('edit-recipient-chips').innerHTML = chips.join('');
+    }
+
+    function selectEditRecipient(id) {
+      editRecipientId = id;
+      document.getElementById('edit-secret-error').classList.add('hidden');
+      renderEditRecipientChips();
+    }
+
+    async function handleAddEditPhotos(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type && f.type.startsWith('image/'));
+      const rem = MAX_PHOTOS_PER_NOTE - editPhotos.length;
+      if (rem <= 0) {
+        showToast(`每則留言最多 ${MAX_PHOTOS_PER_NOTE} 張照片`, 'error');
+        return;
+      }
+      for (const f of files.slice(0, rem)) {
+        try {
+          const dataUrl = await compressImageFile(f);
+          editPhotos.push({ id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), dataUrl, isExisting: false });
+        } catch (err) {
+          showToast(err.message || '圖片處理失敗', 'error');
+        }
+      }
+      renderEditPhotoPreviews();
+    }
+
+    function removeEditPhoto(pid) {
+      editPhotos = editPhotos.filter((p) => p.id !== pid);
+      renderEditPhotoPreviews();
+    }
+
+    function renderEditPhotoPreviews() {
+      document.getElementById('edit-photo-count').textContent = `(${editPhotos.length}/${MAX_PHOTOS_PER_NOTE})`;
+      document.getElementById('edit-photo-previews').innerHTML = editPhotos
+        .map((p) => `
+          <div class="relative polaroid-frame w-20">
+            <img src="${p.dataUrl}" class="w-full h-16 object-cover rounded" alt="預覽照片" />
+            <button type="button" onclick="removeEditPhoto('${p.id}')" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-stone-800 hover:bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center cursor-pointer">✕</button>
+          </div>
+        `).join('');
+    }
+
+    /* =====================================================================
+       Lightbox 燈箱
+       ===================================================================== */
+    async function openLightboxForNote(noteId, startIndex = 0) {
+      const n = appData.notes.find((x) => x.id === noteId);
+      if (!n || !canViewNote(n, currentUser) || !Array.isArray(n.photoIds)) return;
+      const imgs = [];
+      for (const pid of n.photoIds) {
+        const url = await getPhotoFromStore(pid);
+        if (url) imgs.push(url);
+      }
+      if (imgs.length === 0) return;
+      lightboxImages = imgs;
+      lightboxIndex = Math.min(Math.max(startIndex, 0), imgs.length - 1);
+      updateLightboxView();
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function updateLightboxView() {
+      const url = lightboxImages[lightboxIndex];
+      document.getElementById('lightbox-img').src = url;
+      document.getElementById('lightbox-download').href = url;
+      document.getElementById('lightbox-counter').textContent = `${lightboxIndex + 1} / ${lightboxImages.length}`;
+      const showNav = lightboxImages.length > 1;
+      document.getElementById('lightbox-prev').classList.toggle('hidden', !showNav);
+      document.getElementById('lightbox-next').classList.toggle('hidden', !showNav);
+    }
+
+    function navigateLightbox(delta) {
+      if (lightboxImages.length <= 1) return;
+      lightboxIndex = (lightboxIndex + delta + lightboxImages.length) % lightboxImages.length;
+      updateLightboxView();
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* =====================================================================
+       自訂確認彈窗 & Toast
+       ===================================================================== */
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-desc').textContent = desc;
+      pendingConfirmAction = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmAction = null;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(message, type = 'info', options = {}) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `${type === 'error' ? 'bg-rose-700' : 'bg-stone-800'} text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-3 transition-all duration-200 translate-y-2 opacity-0`;
+      const span = document.createElement('span');
+      span.textContent = message;
+      toast.appendChild(span);
+
+      let removed = false;
+      const remove = () => {
+        if (removed) return;
+        removed = true;
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 220);
+      };
+
+      if (options.undoLabel && typeof options.onUndo === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = options.undoLabel;
+        btn.className = 'text-amber-300 hover:text-amber-200 font-bold underline underline-offset-2 cursor-pointer shrink-0';
+        btn.addEventListener('click', () => { options.onUndo(); remove(); });
+        toast.appendChild(btn);
+      }
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(remove, options.duration || 2800);
+    }
+
+    /* =====================================================================
+       初始化與事件綁定
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadAppData();
+      await initIndexedDB();
+      bindEvents();
+
+      if (appData.rememberedMemberId) {
+        const mem = getMember(appData.rememberedMemberId);
+        if (mem && mem.passwordHash) {
+          currentUser = mem;
+          showAppScreen();
+          return;
+        }
+      }
+      showLoginScreen();
+    });
+
+    function bindEvents() {
+      // 首次設定密碼
+      document.getElementById('setup-password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pw = document.getElementById('setup-pw').value;
+        const cf = document.getElementById('setup-pw-confirm').value;
+        const hint = document.getElementById('setup-hint').value.trim();
+        const remember = document.getElementById('setup-remember').checked;
+        const err = document.getElementById('setup-error');
+
+        if (pw.length < 4) { err.textContent = '密碼請至少輸入 4 碼！'; err.classList.remove('hidden'); shakeAuthModal(); return; }
+        if (pw !== cf) { err.textContent = '兩次輸入的密碼不一致！'; err.classList.remove('hidden'); shakeAuthModal(); return; }
+
+        const m = getMember(authTargetMemberId);
+        if (!m) return;
+        const salt = generateSalt();
+        m.salt = salt;
+        m.passwordHash = await hashPassword(salt, pw);
+        m.passwordHint = hint;
+
+        currentUser = m;
+        appData.rememberedMemberId = remember ? m.id : null;
+        saveAppData();
+        closeAuthModal();
+        showAppScreen();
+        showToast(`歡迎 ${m.name}！`);
+      });
+
+      // 登入驗證
+      document.getElementById('login-password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pw = document.getElementById('login-pw').value;
+        const remember = document.getElementById('login-remember').checked;
+        const err = document.getElementById('login-error');
+        const m = getMember(authTargetMemberId);
+        if (!m) return;
+
+        if ((await hashPassword(m.salt, pw)) !== m.passwordHash) {
+          err.textContent = '密碼錯誤，請再試一次！';
+          err.classList.remove('hidden');
+          shakeAuthModal();
+          return;
+        }
+        currentUser = m;
+        appData.rememberedMemberId = remember ? m.id : null;
+        saveAppData();
+        closeAuthModal();
+        showAppScreen();
+        showToast(`歡迎回來，${m.name}！`);
+      });
+
+      // 新增／編輯成員
+      document.getElementById('member-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('member-edit-id').value;
+        const name = document.getElementById('member-name-input').value.trim();
+        const err = document.getElementById('member-form-error');
+        if (!name) { err.textContent = '請輸入稱呼或名字！'; err.classList.remove('hidden'); return; }
+
+        if (editId) {
+          const m = getMember(editId);
+          if (m) { m.name = name; m.avatar = memberSelectedEmoji; }
+          saveAppData();
+          if (currentUser && currentUser.id === editId) {
+            document.getElementById('header-user-name').textContent = name;
+            document.getElementById('header-user-avatar').textContent = memberSelectedEmoji;
+            document.getElementById('composer-sender-name').textContent = name;
+            document.getElementById('composer-sender-avatar').textContent = memberSelectedEmoji;
+          }
+          closeMemberModal();
+          renderManageMembersList();
+          renderComposerRecipientChips();
+          renderBoard();
+          showToast('已更新成員資料');
+          return;
+        }
+
+        const pw = document.getElementById('member-pw-input').value;
+        const hint = document.getElementById('member-hint-input').value.trim();
+        if (pw && pw.length < 4) { err.textContent = '密碼若要設定，請至少輸入 4 碼！'; err.classList.remove('hidden'); return; }
+
+        let salt = '', passwordHash = null;
+        if (pw) { salt = generateSalt(); passwordHash = await hashPassword(salt, pw); }
+
+        appData.members.push({
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          name,
+          avatar: memberSelectedEmoji,
+          salt,
+          passwordHash,
+          passwordHint: pw ? hint : '',
+        });
+        saveAppData();
+        closeMemberModal();
+        renderLoginGrid();
+        if (currentUser) { renderManageMembersList(); renderComposerRecipientChips(); }
+        showToast(`已新增成員「${name}」`);
+      });
+
+      // 儲存個人資料
+      document.getElementById('edit-profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('profile-name').value.trim();
+        if (!name || !currentUser) return;
+        currentUser.name = name;
+        currentUser.avatar = profileSelectedEmoji;
+        saveAppData();
+        document.getElementById('header-user-avatar').textContent = currentUser.avatar;
+        document.getElementById('header-user-name').textContent = currentUser.name;
+        document.getElementById('composer-sender-avatar').textContent = currentUser.avatar;
+        document.getElementById('composer-sender-name').textContent = currentUser.name;
+        renderComposerRecipientChips();
+        renderBoard();
+        showToast('個人資料已更新');
+      });
+
+      // 變更密碼
+      document.getElementById('change-password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser) return;
+        const cur = document.getElementById('cp-current').value;
+        const nw = document.getElementById('cp-new').value;
+        const cf = document.getElementById('cp-confirm').value;
+        const hint = document.getElementById('cp-hint').value.trim();
+        const err = document.getElementById('cp-error');
+
+        if ((await hashPassword(currentUser.salt, cur)) !== currentUser.passwordHash) {
+          err.textContent = '目前密碼不正確！'; err.classList.remove('hidden'); return;
+        }
+        if (nw && nw.length < 4) { err.textContent = '新密碼請至少輸入 4 碼！'; err.classList.remove('hidden'); return; }
+        if (nw && nw !== cf) { err.textContent = '兩次輸入的新密碼不一致！'; err.classList.remove('hidden'); return; }
+
+        if (nw) {
+          const newSalt = generateSalt();
+          currentUser.salt = newSalt;
+          currentUser.passwordHash = await hashPassword(newSalt, nw);
+        }
+        currentUser.passwordHint = hint;
+        saveAppData();
+        err.classList.add('hidden');
+        document.getElementById('cp-current').value = '';
+        document.getElementById('cp-new').value = '';
+        document.getElementById('cp-confirm').value = '';
+        showToast('密碼與提示已更新！');
+      });
+
+      // 匯入備份
+      document.getElementById('import-backup-input').addEventListener('change', (e) => {
+        if (e.target.files?.[0]) handleImportBackupFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // 張貼便利貼
+      const memoForm = document.getElementById('memo-form');
+      const contentInput = document.getElementById('input-content');
+      memoForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser) return;
+        const content = contentInput.value.trim();
+        const errEl = document.getElementById('composer-error');
+        const secErrEl = document.getElementById('secret-recipient-error');
+
+        if (!content && composerPendingPhotos.length === 0) {
+          errEl.classList.remove('hidden');
+          contentInput.focus();
+          return;
+        }
+        errEl.classList.add('hidden');
+
+        const isSecret = composerVisibility === 'secret';
+        if (isSecret && !composerRecipientId) {
+          secErrEl.classList.remove('hidden');
+          return;
+        }
+        secErrEl.classList.add('hidden');
+
+        const photoIds = [];
+        for (const p of composerPendingPhotos) {
+          if (await savePhotoToStore(p.id, p.dataUrl)) photoIds.push(p.id);
+        }
+
+        appData.notes.unshift({
+          id: 'memo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: composerType,
+          decor: composerDecor,
+          isSecret,
+          visibility: isSecret ? 'secret' : 'public',
+          authorId: currentUser.id,
+          recipientId: composerRecipientId,
+          content,
+          photoIds,
+          reminder: document.getElementById('input-reminder').value || '',
+          pinned: document.getElementById('input-pinned').checked,
+          completed: false,
+          readBy: [],
+          rotation: Number(((Math.random() * 2.8) - 1.4).toFixed(2)),
+          createdAt: Date.now(),
+        });
+        saveAppData();
+
+        contentInput.value = '';
+        document.getElementById('input-reminder').value = '';
+        document.getElementById('input-pinned').checked = false;
+        composerPendingPhotos = [];
+        renderComposerPhotoPreviews();
+        if (isSecret) composerRecipientId = null;
+        renderComposerRecipientChips();
+        renderBoard();
+        showToast(isSecret ? '已寄出私密紙條（僅雙方可見）' : '已貼上便利貼！');
+      });
+
+      contentInput.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          memoForm.requestSubmit();
+        }
+      });
+
+      // 照片上傳／拖放／貼上
+      document.getElementById('composer-photo-input').addEventListener('change', (e) => {
+        handleAddComposerPhotos(e.target.files);
+        e.target.value = '';
+      });
+      const composerCard = document.getElementById('composer-card');
+      composerCard.addEventListener('dragover', (e) => { e.preventDefault(); composerCard.classList.add('drop-active'); });
+      composerCard.addEventListener('dragleave', () => composerCard.classList.remove('drop-active'));
+      composerCard.addEventListener('drop', (e) => {
+        e.preventDefault();
+        composerCard.classList.remove('drop-active');
+        if (e.dataTransfer?.files?.length) handleAddComposerPhotos(e.dataTransfer.files);
+      });
+      window.addEventListener('paste', (e) => {
+        if (!currentUser) return;
+        const files = [];
+        for (const item of e.clipboardData?.items || []) {
+          if (item.type?.startsWith('image/')) {
+            const f = item.getAsFile();
+            if (f) files.push(f);
+          }
+        }
+        if (files.length > 0) handleAddComposerPhotos(files);
+      });
+
+      // 編輯便利貼儲存
+      document.getElementById('edit-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-id').value;
+        const n = appData.notes.find((x) => x.id === id);
+        if (!n) return;
+        const content = document.getElementById('edit-content').value.trim();
+        if (!content && editPhotos.length === 0) { document.getElementById('edit-error').classList.remove('hidden'); return; }
+        document.getElementById('edit-error').classList.add('hidden');
+
+        const isSecret = editVisibility === 'secret';
+        if (isSecret && !editRecipientId) { document.getElementById('edit-secret-error').classList.remove('hidden'); return; }
+        document.getElementById('edit-secret-error').classList.add('hidden');
+
+        const finalPhotoIds = [];
+        for (const p of editPhotos) {
+          if (!p.isExisting) await savePhotoToStore(p.id, p.dataUrl);
+          finalPhotoIds.push(p.id);
+        }
+        for (const oid of n.photoIds || []) {
+          if (!finalPhotoIds.includes(oid)) await deletePhotoFromStore(oid);
+        }
+
+        n.type = editType;
+        n.decor = editDecor;
+        n.isSecret = isSecret;
+        n.visibility = isSecret ? 'secret' : 'public';
+        n.recipientId = editRecipientId;
+        n.content = content;
+        n.photoIds = finalPhotoIds;
+        n.reminder = document.getElementById('edit-reminder').value || '';
+        n.pinned = document.getElementById('edit-pinned').checked;
+        saveAppData();
+        closeEditModal();
+        renderBoard();
+        showToast('已儲存便利貼修改');
+      });
+
+      document.getElementById('edit-photo-input').addEventListener('change', (e) => {
+        handleAddEditPhotos(e.target.files);
+        e.target.value = '';
+      });
+
+      // 搜尋與排序
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        document.getElementById('clear-search-btn').classList.toggle('hidden', !searchQuery);
+        renderBoard();
+      });
+      document.getElementById('sort-select').addEventListener('change', (e) => {
+        sortMode = e.target.value;
+        renderBoard();
+      });
+
+      // 確認彈窗
+      document.getElementById('confirm-action-btn').addEventListener('click', () => {
+        if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+        closeConfirmModal();
+      });
+
+      // 鍵盤操作
+      window.addEventListener('keydown', (e) => {
+        const lbOpen = !document.getElementById('lightbox-modal').classList.contains('hidden');
+        if (lbOpen) {
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft') navigateLightbox(-1);
+          if (e.key === 'ArrowRight') navigateLightbox(1);
+          return;
+        }
+        if (e.key === 'Escape') {
+          closeAuthModal();
+          closeMemberModal();
+          closeManageModal();
+          closeEditModal();
+          closeConfirmModal();
+        }
+      });
+
+      // 點擊遮罩關閉
+      ['auth-modal', 'member-modal', 'manage-modal', 'edit-modal', 'confirm-modal', 'lightbox-modal'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) {
+            if (id === 'auth-modal') closeAuthModal();
+            if (id === 'member-modal') closeMemberModal();
+            if (id === 'manage-modal') closeManageModal();
+            if (id === 'edit-modal') closeEditModal();
+            if (id === 'confirm-modal') closeConfirmModal();
+            if (id === 'lightbox-modal') closeLightbox();
+          }
+        });
+      });
     }
   </script>
 </body>
